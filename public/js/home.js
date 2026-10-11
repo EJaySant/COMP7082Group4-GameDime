@@ -2,104 +2,136 @@
 "use strict";
 
 // --------------------------------------------------
-// 1. SAMPLE GAME DATA
-// These are demonstration prices, not live prices.
+// 1. GAME TITLES USED TO SEARCH CHEAPSHARK
+// These titles are search inputs, not displayed game data.
 // --------------------------------------------------
 
 const gameTabs = {
     new: {
         label: "Popular New Releases",
-        games: [
-            ["Monster Hunter Wilds", "Action", 69.99, "Steam", 0],
-            ["Kingdom Come: Deliverance II", "RPG", 59.99, "Steam", 0],
-            ["DOOM: The Dark Ages", "Action", 69.99, "Steam", 0],
-            ["Split Fiction", "Adventure", 49.99, "EA", 0],
-            ["Clair Obscur: Expedition 33", "RPG", 49.99, "Steam", 0],
-            ["Schedule I", "Simulation", 19.99, "Steam", 0],
-            ["R.E.P.O.", "Horror", 9.99, "Steam", 0],
-            ["The First Berserker: Khazan", "Action", 59.99, "Steam", 0],
-            ["Blue Prince", "Adventure", 29.99, "Steam", 0],
-            ["Assassin's Creed Shadows", "Adventure", 69.99, "Ubisoft", 0]
-        ]
+        titles: [
+            "Monster Hunter Wilds",
+            "Kingdom Come Deliverance II",
+            "DOOM The Dark Ages",
+            "Split Fiction",
+            "Clair Obscur Expedition 33",
+            "Schedule I",
+            "R.E.P.O.",
+            "The First Berserker Khazan",
+            "Blue Prince",
+            "Assassin's Creed Shadows"
+        ],
+        games: [],
+        loaded: false
     },
 
     sellers: {
         label: "Top Sellers",
-        games: [
-            ["Counter-Strike 2", "Action", 0, "Steam", 0],
-            ["PUBG: Battlegrounds", "Action", 0, "Steam", 0],
-            ["Baldur's Gate 3", "RPG", 59.99, "Steam", 0],
-            ["Elden Ring", "RPG", 59.99, "Steam", 0],
-            ["Grand Theft Auto V", "Action", 29.99, "Steam", 0],
-            ["Cyberpunk 2077", "RPG", 59.99, "GOG", 0],
-            ["Stardew Valley", "Simulation", 14.99, "Steam", 0],
-            ["Helldivers 2", "Action", 39.99, "Steam", 0],
-            ["Red Dead Redemption 2", "Adventure", 59.99, "Steam", 0],
-            ["Palworld", "Adventure", 29.99, "Steam", 0]
-        ]
+        titles: [
+            "Counter-Strike 2",
+            "PUBG Battlegrounds",
+            "Baldur's Gate 3",
+            "Elden Ring",
+            "Grand Theft Auto V",
+            "Cyberpunk 2077",
+            "Stardew Valley",
+            "Helldivers 2",
+            "Red Dead Redemption 2",
+            "Palworld"
+        ],
+        games: [],
+        loaded: false
     },
 
     upcoming: {
         label: "Popular Upcoming",
-        games: [
-            ["Hollow Knight: Silksong", "Adventure", null, "TBA", 0],
-            ["Grand Theft Auto VI", "Action", null, "TBA", 0],
-            ["Fable", "RPG", null, "TBA", 0],
-            ["The Witcher IV", "RPG", null, "TBA", 0],
-            ["Marvel's Wolverine", "Action", null, "TBA", 0],
-            ["Light No Fire", "Adventure", null, "TBA", 0],
-            ["Slay the Spire 2", "Strategy", null, "TBA", 0],
-            ["Subnautica 2", "Adventure", null, "TBA", 0],
-            ["Cairn", "Adventure", null, "TBA", 0],
-            ["Replaced", "Action", null, "TBA", 0]
-        ]
+        titles: [
+            "Hollow Knight Silksong",
+            "Grand Theft Auto VI",
+            "Fable",
+            "The Witcher IV",
+            "Marvel's Wolverine",
+            "Light No Fire",
+            "Slay the Spire 2",
+            "Subnautica 2",
+            "Cairn",
+            "Replaced"
+        ],
+        games: [],
+        loaded: false
     },
 
     specials: {
         label: "Specials",
-        games: [
-            ["The Witcher 3: Wild Hunt", "RPG", 7.99, "Steam", 80],
-            ["Hades", "Action", 9.99, "Steam", 50],
-            ["Terraria", "Adventure", 4.99, "Steam", 50],
-            ["Hollow Knight", "Adventure", 7.49, "Steam", 50],
-            ["DOOM Eternal", "Action", 9.99, "Steam", 75],
-            ["Slay the Spire", "Strategy", 6.24, "Steam", 75],
-            ["Civilization VI", "Strategy", 5.99, "Steam", 90],
-            ["No Man's Sky", "Adventure", 23.99, "Steam", 60],
-            ["The Sims 4", "Simulation", 0, "EA", 0],
-            ["Borderlands 3", "Action", 5.99, "Steam", 90]
-        ]
+        titles: [
+            "The Witcher 3 Wild Hunt",
+            "Hades",
+            "Terraria",
+            "Hollow Knight",
+            "DOOM Eternal",
+            "Slay the Spire",
+            "Civilization VI",
+            "No Man's Sky",
+            "The Sims 4",
+            "Borderlands 3"
+        ],
+        games: [],
+        loaded: false
     },
 
     free: {
         label: "Trending Free",
-        games: [
-            ["Marvel Rivals", "Action", 0, "Steam", 0],
-            ["Apex Legends", "Action", 0, "Steam", 0],
-            ["Dota 2", "Strategy", 0, "Steam", 0],
-            ["Warframe", "Action", 0, "Steam", 0],
-            ["The Sims 4", "Simulation", 0, "EA", 0],
-            ["Overwatch 2", "Action", 0, "Battle.net", 0],
-            ["Path of Exile 2", "RPG", 0, "Steam", 0],
-            ["Once Human", "Adventure", 0, "Steam", 0],
-            ["The Finals", "Action", 0, "Steam", 0],
-            ["Fall Guys", "Casual", 0, "Epic Games", 0]
-        ]
+        titles: [
+            "Marvel Rivals",
+            "Apex Legends",
+            "Dota 2",
+            "Warframe",
+            "The Sims 4",
+            "Overwatch 2",
+            "Path of Exile 2",
+            "Once Human",
+            "The Finals",
+            "Fall Guys"
+        ],
+        games: [],
+        loaded: false
     }
 };
 
-// Give each sample game the same shape so rendering is reusable.
-for (const section of Object.values(gameTabs)) {
-    section.games = section.games.map(
-        ([title, genre, price, store, discount]) => ({
-            title,
-            genre,
-            price,
-            store,
-            discount
-        })
-    );
+// --------------------------------------------------
+// 1A. LOAD GAMES FROM THE CHEAPSHARK API
+// --------------------------------------------------
+
+async function loadGames(tabName) {
+    const section = gameTabs[tabName];
+
+    if (!section || section.loaded) return;
+
+    section.loading = true;
+    renderGames();
+
+    try {
+        const params = new URLSearchParams({
+            titles: section.titles.join(",")
+        });
+
+        const response = await fetch(`/api/discover?${params}`);
+
+        if (!response.ok) {
+            throw new Error(`API request failed: ${response.status}`);
+        }
+
+        section.games = await response.json();
+        section.loaded = true;
+    } catch (error) {
+        console.error("Could not load games:", error);
+        section.error = true;
+    } finally {
+        section.loading = false;
+        renderGames();
+    }
 }
+
 
 // --------------------------------------------------
 // 2. CATEGORY CAROUSEL DATA
@@ -235,44 +267,56 @@ window.addEventListener("resize", () => {
 // Discover Games is independent of category and price cards.
 // --------------------------------------------------
 
+
 function formatPrice(price) {
     if (price === null || price === undefined) {
-        return "TBA";
+        return "Price unavailable";
     }
 
-    if (price === 0) {
+    const amount = Number(price);
+
+    if (!Number.isFinite(amount)) {
+        return "Price unavailable";
+    }
+
+    if (amount === 0) {
         return "Free";
     }
 
-    return `$${price.toFixed(2)}`;
+    return `$${amount.toFixed(2)} USD`;
 }
 
 function getFilteredGames() {
-    const games = gameTabs[activeTab].games;
+    const section = gameTabs[activeTab];
+    const games = section.games || [];
 
-    return games.filter(game => {
-        return (
-            game.title.toLowerCase().includes(searchTerm) ||
-            game.genre.toLowerCase().includes(searchTerm)
-        );
-    });
+    return games.filter(game =>
+        game.title.toLowerCase().includes(searchTerm)
+    );
 }
 
+
+
 function renderGameRow(game) {
-    const originalPrice = game.discount > 0
-        ? game.price / (1 - game.discount / 100)
-        : null;
-
-    const priceClass = game.price === 0 ? "free-price" : "";
-
     const row = document.createElement("article");
     row.className = "game-row";
 
+    // Game artwork from CheapShark.
     const art = document.createElement("div");
     art.className = "game-art";
-    art.setAttribute("aria-hidden", "true");
-    art.textContent = game.title.charAt(0);
 
+    if (game.thumbnail) {
+        const image = document.createElement("img");
+        image.src = game.thumbnail;
+        image.alt = `${game.title} artwork`;
+        image.loading = "lazy";
+
+        art.appendChild(image);
+    } else {
+        art.textContent = "No artwork";
+    }
+
+    // Game title.
     const info = document.createElement("div");
     info.className = "game-info";
 
@@ -281,70 +325,75 @@ function renderGameRow(game) {
 
     const meta = document.createElement("div");
     meta.className = "game-meta";
+    meta.textContent = "PC game";
 
-    const genre = document.createElement("span");
-    genre.className = "game-tag";
-    genre.textContent = game.genre;
-
-    const store = document.createElement("span");
-    store.textContent = game.store;
-
-    meta.append(genre, store);
     info.append(title, meta);
 
-    const discount = document.createElement("span");
-    discount.className = "game-discount";
-    discount.textContent = game.discount > 0
-        ? `-${game.discount}%`
-        : "";
-
-    if (game.discount <= 0) {
-        discount.hidden = true;
-    }
-
+    // Cheapest price and store.
     const price = document.createElement("div");
     price.className = "game-price";
 
     const priceStrong = document.createElement("strong");
-    priceStrong.className = priceClass;
-    priceStrong.textContent = formatPrice(game.price);
+    priceStrong.textContent = formatPrice(game.cheapestPrice);
 
-    price.append(priceStrong);
+    const storeLabel = document.createElement("span");
+    storeLabel.textContent = game.storeName || "Store unavailable";
 
-    if (originalPrice !== null) {
-        const oldPrice = document.createElement("span");
-        oldPrice.className = "original-price";
-        oldPrice.textContent = `$${originalPrice.toFixed(2)}`;
-        price.append(oldPrice);
-    } else {
-        const storeLabel = document.createElement("span");
-        storeLabel.textContent = game.price === null
-            ? "Not yet priced"
-            : game.price === 0
-                ? "No cost"
-                : "Sample price";
+    price.append(priceStrong, storeLabel);
 
-        price.append(storeLabel);
+    // Link to the CheapShark deal, when available.
+    if (game.dealUrl) {
+        const dealLink = document.createElement("a");
+        dealLink.className = "game-deal-link";
+        dealLink.href = game.dealUrl;
+        dealLink.target = "_blank";
+        dealLink.rel = "noopener noreferrer";
+        dealLink.textContent = "View deal";
+
+        price.appendChild(dealLink);
     }
+
+    // No sample discount badge.
+    const discount = document.createElement("span");
+    discount.className = "game-discount";
+    discount.hidden = true;
 
     row.append(art, info, discount, price);
 
     return row;
 }
 
+
+
 function renderGames() {
+    const section = gameTabs[activeTab];
     const games = getFilteredGames();
 
     gameList.replaceChildren();
 
-    for (const game of games) {
-        gameList.appendChild(renderGameRow(game));
+    if (section.loading) {
+        emptyMessage.hidden = false;
+        emptyMessage.textContent = "Loading games from CheapShark...";
+    } else if (section.error) {
+        emptyMessage.hidden = false;
+        emptyMessage.textContent =
+            "Could not load games. Please select this tab again to retry.";
+    } else {
+        for (const game of games) {
+            gameList.appendChild(renderGameRow(game));
+        }
+
+        emptyMessage.hidden = games.length > 0;
+        emptyMessage.textContent = searchTerm
+            ? "No games match your search."
+            : "No games found for this section.";
     }
 
-    emptyMessage.hidden = games.length > 0;
-
     resultsDescription.textContent =
-        `${gameTabs[activeTab].label} · ${games.length} game${games.length === 1 ? "" : "s"}`;
+        `${section.label} · ${section.loading
+            ? "Loading..."
+            : `${games.length} game${games.length === 1 ? "" : "s"}`
+        }`;
 
     gameList.setAttribute("aria-labelledby", `tab-${activeTab}`);
 
@@ -357,10 +406,12 @@ function renderGames() {
     });
 }
 
+
 // --------------------------------------------------
 // 6. DISCOVER GAMES TAB SWITCHING
 // Only changes which game list is displayed.
 // --------------------------------------------------
+
 
 tabsContainer.addEventListener("click", event => {
     const tab = event.target.closest("[data-tab]");
@@ -368,7 +419,9 @@ tabsContainer.addEventListener("click", event => {
 
     activeTab = tab.dataset.tab;
     renderGames();
+    loadGames(activeTab);
 });
+
 
 // Support left/right arrow navigation between tabs.
 tabsContainer.addEventListener("keydown", event => {
@@ -385,6 +438,7 @@ tabsContainer.addEventListener("keydown", event => {
     tabs[nextIndex].focus();
 
     renderGames();
+    loadGames(activeTab);
 });
 
 // --------------------------------------------------
@@ -416,3 +470,4 @@ document.getElementById("clear-filters").addEventListener("click", () => {
 
 renderCategories();
 renderGames();
+loadGames(activeTab);
