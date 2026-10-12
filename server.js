@@ -17,6 +17,9 @@ app.get("/", (req, res) => {
     res.render("home");
 });
 
+app.get("/game-deals", (req, res) => {
+    res.render("game-deals");
+});
 
 app.get("/api/games", async (req, res) => {
     try {
