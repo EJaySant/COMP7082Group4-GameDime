@@ -1,23 +1,24 @@
-
 const express = require("express");
 const path = require("path");
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 8000;
 
 // Configure EJS templates.
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
 // Serve CSS and JavaScript from the public folder.
-app.use(express.static(path.join(__dirname, "public")));
+app.use("/css", express.static(path.join(__dirname, "public", "css")));
+app.use("/js", express.static(path.join(__dirname, "public", "js")));
 
 // Homepage.
 app.get("/", (req, res) => {
     res.render("home");
 });
 
-app.get("/game-deals", (req, res) => {
+app.get("/game-deals/:id", (req, res) => {
+    let gameID = req.params.id;
     res.render("game-deals");
 });
 
