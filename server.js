@@ -1,8 +1,18 @@
+require('dotenv').config();
+
 const express = require("express");
 const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 8000;
+
+// Secrets START
+const rawgApiKey = process.env.RAWG_API_KEY;
+const mongodbHost = process.env.MONGODB_HOST;
+const mongodbUser = process.env.MONGODB_USER;
+const mongodbPassword = process.env.MONGODB_PASSWORD;
+const mongodbDatabase = process.env.MONGODB_DATABASE;
+// Secrets END
 
 // Configure EJS templates.
 app.set("view engine", "ejs");
