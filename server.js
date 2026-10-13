@@ -28,8 +28,8 @@ app.get("/", (req, res) => {
 });
 
 app.get("/game-deals/:id", (req, res) => {
-    let gameID = req.params.id;
-    res.render("game-deals");
+    const gameID = req.params.id;
+    res.render("gameDeals", { gameID });
 });
 
 app.get("/api/games", async (req, res) => {

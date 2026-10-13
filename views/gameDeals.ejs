@@ -1,7 +1,58 @@
-<%- include("templates/header") %>
+<%- include("templates/header", {
+    styles: ["/css/gameDeals.css"],
+    scripts: ["/js/gameDeals.js"]
+}) %>
 
-<main>
-    
+<main class="page-container deals-page">
+    <section class="game-overview section" aria-labelledby="game-title">
+        <div class="game-cover">
+            <img
+                src="https://images.igdb.com/igdb/image/upload/t_cover_big/co5s5x.jpg"
+                alt="Hades II game cover"
+            >
+        </div>
+
+        <div class="game-summary">
+            <p class="eyebrow">GAME DETAILS</p>
+            <h1 id="game-title">Hades II</h1>
+            <dl class="game-facts">
+                <div>
+                    <dt>Developer</dt>
+                    <dd>Supergiant Games</dd>
+                </div>
+                <div>
+                    <dt>Company country</dt>
+                    <dd>United States</dd>
+                </div>
+                <div>
+                    <dt>Released</dt>
+                    <dd>Early Access · 2024</dd>
+                </div>
+            </dl>
+            <p class="game-description">
+                Battle beyond the Underworld using dark sorcery to take on the
+                sinister Titan of Time in this sequel to the award-winning
+                rogue-like dungeon crawler.
+            </p>
+        </div>
+    </section>
+
+    <section class="section deals-section" aria-labelledby="deals-title">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">COMPARE BEFORE YOU BUY</p>
+                <h2 id="deals-title">Storefront comparison</h2>
+            </div>
+            <p class="deal-count" id="deal-count" aria-live="polite">
+                3 storefronts shown
+            </p>
+        </div>
+
+        <div class="deals-grid" id="deals-grid" aria-live="polite"></div>
+        <p class="deals-empty" id="deals-empty" hidden>
+            Select at least one storefront to see its offer.
+        </p>
+    </section>
 </main>
 
 <%- include("templates/footer") %>

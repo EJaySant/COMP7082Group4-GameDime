@@ -6,6 +6,11 @@
     <meta name="description" content="Discover games and compare prices with GameDime.">
     <title>GameDime — Find Your Next Game for Less</title>
     <link rel="stylesheet" href="/css/style.css">
+    <% if (typeof styles !== 'undefined') { %>
+        <% styles.forEach(style => { %>
+            <link rel="stylesheet" href="<%= style %>">
+        <% }); %>
+    <% } %>
     <% if (typeof scripts !== 'undefined') { %>
         <% scripts.forEach(script => { %>
             <script src="<%= script %>" defer></script>
