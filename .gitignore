@@ -1,0 +1,86 @@
+# Logs and diagnostics
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Test coverage and instrumentation
+lib-cov
+coverage
+*.lcov
+.nyc_output
+
+# Build, bundler, and framework output
+.grunt
+build/Release
+.cache
+.parcel-cache
+.next
+out
+.nuxt
+dist
+.output
+.cache/
+.vuepress/dist
+.temp
+.svelte-kit/
+**/.vitepress/dist
+**/.vitepress/cache
+.docusaurus
+.serverless/
+.fusebox/
+.dynamodb/
+.firebase/
+.tern-port
+.vscode-test
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+.vite/
+.astro/
+.turbo
+
+# Dependencies and package-manager files
+bower_components
+.lock-wscript
+node_modules/
+jspm_packages/
+web_modules/
+.npm
+*.tgz
+.yarn-integrity
+.pnpm-store
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+# Tool caches and local state
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+.node_repl_history
+.dynamodb/
+.firebase/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# OS / IDE specific
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,234 @@
+.deals-page {
+    padding-top: 54px;
+}
+
+.game-overview {
+    display: grid;
+    grid-template-columns: minmax(190px, 280px) minmax(0, 1fr);
+    gap: clamp(24px, 5vw, 64px);
+    align-items: center;
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--surface), #142332);
+}
+
+.game-cover {
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #31506a, #182a3a);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+}
+
+.game-cover img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.game-summary h1 {
+    margin: 0 0 22px;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    letter-spacing: -0.04em;
+}
+
+.game-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px 38px;
+    margin: 0 0 24px;
+}
+
+.game-facts div {
+    min-width: 120px;
+}
+
+.game-facts dt {
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.game-facts dd {
+    margin: 3px 0 0;
+    font-size: 0.95rem;
+}
+
+.game-description {
+    max-width: 680px;
+    margin: 0;
+    color: var(--muted);
+}
+
+.deals-section {
+    margin-top: 48px;
+}
+
+.deal-count {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.deals-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.deal-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.deal-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.storefront-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.storefront-logo {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    flex: 0 0 auto;
+    border-radius: 8px;
+    color: #101923;
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+
+.storefront-logo.steam { background: #66c0f4; }
+.storefront-logo.epic { background: #f0f0f0; }
+.storefront-logo.gog { background: #a4d007; }
+.storefront-logo.humble { background: #f28b82; }
+.storefront-logo.greenman { background: #72c97d; }
+
+.storefront-heading h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.deal-price {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.deal-price strong {
+    color: var(--green);
+    font-size: 1.5rem;
+}
+
+.regular-price {
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-decoration: line-through;
+}
+
+.deal-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 0;
+}
+
+.deal-details dt {
+    color: var(--muted);
+    font-size: 0.7rem;
+}
+
+.deal-details dd {
+    margin: 2px 0 0;
+    font-size: 0.82rem;
+}
+
+.discount {
+    color: var(--green);
+    font-weight: 700;
+}
+
+.deal-link {
+    display: block;
+    margin-top: auto;
+    padding: 9px 12px;
+    border-radius: 5px;
+    background: var(--accent-dark);
+    color: white;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.deal-link:hover {
+    background: var(--accent);
+    color: #101923;
+}
+
+.deals-empty {
+    padding: 28px 16px;
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--muted);
+    text-align: center;
+}
+
+@media (max-width: 850px) {
+    .deals-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .deals-page {
+        padding-top: 34px;
+    }
+
+    .game-overview {
+        grid-template-columns: 110px minmax(0, 1fr);
+        gap: 18px;
+        padding: 16px;
+    }
+
+    .game-summary h1 {
+        margin-bottom: 12px;
+        font-size: 1.65rem;
+    }
+
+    .game-facts {
+        display: block;
+        margin-bottom: 14px;
+    }
+
+    .game-facts div {
+        margin-top: 7px;
+    }
+
+    .game-description {
+        grid-column: 1 / -1;
+        font-size: 0.9rem;
+    }
+
+    .deals-grid {
+        grid-template-columns: 1fr;
+    }
+}

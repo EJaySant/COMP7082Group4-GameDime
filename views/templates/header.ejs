@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Discover games and compare prices with GameDime.">
+    <title>GameDime — Find Your Next Game for Less</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <% if (typeof styles !== 'undefined') { %>
+        <% styles.forEach(style => { %>
+            <link rel="stylesheet" href="<%= style %>">
+        <% }); %>
+    <% } %>
+    <% if (typeof scripts !== 'undefined') { %>
+        <% scripts.forEach(script => { %>
+            <script src="<%= script %>" defer></script>
+        <% }); %>
+    <% } %>
+</head>
+<body>
+    <header class="navbar">
+        <a class="brand" href="/" aria-label="GameDime home">
+            <span class="brand-icon">G</span>
+            <span>Game<span class="brand-highlight">Dime</span></span>
+        </a>
+
+        <nav class="main-nav" aria-label="Main navigation">
+            <a class="nav-link active" href="/">Home</a>
+            <a class="nav-link" href="#browse">Browse Games</a>
+            <a class="nav-link" href="#discover">Deals</a>
+        </nav>
+
+        <form class="search-form" id="search-form" role="search">
+            <input
+                type="search"
+                id="search-input"
+                placeholder="Search games..."
+                aria-label="Search games"
+            >
+            <button type="submit" aria-label="Submit search">⌕</button>
+        </form>
+    </header>
