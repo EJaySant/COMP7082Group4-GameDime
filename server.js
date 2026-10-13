@@ -32,6 +32,10 @@ app.get("/game-deals/:id", (req, res) => {
     res.render("gameDeals", { gameID });
 });
 
+app.get("/wishlist", (req, res) => {
+    res.render("wishlist");
+});
+
 app.get("/api/games", async (req, res) => {
     try {
         const title = req.query.title?.trim();
