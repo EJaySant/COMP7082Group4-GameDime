@@ -1,4 +1,4 @@
-const Genre = Object.freeze({
+export const Genre = Object.freeze({
     ACTION: 'action',
     INDIE: 'indie',
     ADVENTURE: 'adventure',

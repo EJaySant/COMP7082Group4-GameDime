@@ -1,4 +1,4 @@
-const Platform = Object.freeze({
+export const Platform = Object.freeze({
     PC: 'pc',
     IOS: 'ios',
     ANDROID: 'android',
@@ -43,7 +43,7 @@ const Platform = Object.freeze({
     ATARI_ST: 'atari-st',
     ATARI_LYNX: 'atari-lynx',
     ATARI_XEGS: 'atari-xegs',
-    
+
     GENESIS: 'genesis',
     SEGA_SATURN: 'sega-saturn',
     SEGA_CD: 'sega-cd',
