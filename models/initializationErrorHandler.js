@@ -1,23 +1,31 @@
-import Genre from './genreEnum.js';
-import Platform from './platformEnum.js';
-import ISOCountryCode from './isoCountryCodeEnum.js';
+const { Genre } = require('./genreEnum.js');
+const { Platform } = require('./platformEnum.js');
+const { ISOCountryCode } = require('./isoCountryCodeEnum.js');
 
-export function isNonNegativeNumber(value) {
+function isNonNegativeNumber(value) {
     return typeof value === 'number' && value >= 0;
 }
 
-export function isNumberBetween(value, min, max) {
+function isNumberBetween(value, min, max) {
     return typeof value === 'number' && value >= min && value <= max;
 }
 
-export function isGenreEnum(value) {
+function isGenreEnum(value) {
     return Object.values(Genre).includes(value);
 }
 
-export function isPlatformEnum(value) {
+function isPlatformEnum(value) {
     return Object.values(Platform).includes(value);
 }
 
-export function isValidISOCountryCode(value) {
+function isValidISOCountryCode(value) {
     return Object.values(ISOCountryCode).includes(value);
 }
+
+module.exports = {
+    isNonNegativeNumber, 
+    isNumberBetween, 
+    isGenreEnum, 
+    isPlatformEnum, 
+    isValidISOCountryCode
+};

@@ -1,4 +1,4 @@
-export const Genre = Object.freeze({
+const Genre = Object.freeze({
     ACTION: 'action',
     INDIE: 'indie',
     ADVENTURE: 'adventure',
@@ -19,3 +19,5 @@ export const Genre = Object.freeze({
     CARDS: 'card',
     EDUCATIONAL: 'educational'
 });
+
+module.exports = { Genre };

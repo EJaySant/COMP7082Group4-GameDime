@@ -1,6 +1,6 @@
-import initializationErrorHandler from './initializationErrorHandler.js';
+const initializationErrorHandler = require('./initializationErrorHandler.js');
 
-export class Game {
+class Game {
     constructor(
         {
             id, 
@@ -64,3 +64,5 @@ export class Game {
         this._isoCountryCode = newCode;
     }
 }
+
+module.exports = { Game };

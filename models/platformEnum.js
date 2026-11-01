@@ -1,4 +1,4 @@
-export const Platform = Object.freeze({
+const Platform = Object.freeze({
     PC: 'pc',
     IOS: 'ios',
     ANDROID: 'android',
@@ -57,3 +57,5 @@ export const Platform = Object.freeze({
     GAME_GEAR: 'game-gear',
     NEO_GEO: 'neo-geo'
 });
+
+module.exports = { Platform };
