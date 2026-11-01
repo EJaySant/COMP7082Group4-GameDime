@@ -1,4 +1,3 @@
-
 "use strict";
 
 // --------------------------------------------------
@@ -112,7 +111,8 @@ async function loadGames(tabName) {
 
     try {
         const params = new URLSearchParams({
-            titles: section.titles.join(",")
+            titles: section.titles.join(","),
+            tab: tabName // Pass the tab name to the backend
         });
 
         const response = await fetch(`/api/discover?${params}`);
@@ -153,6 +153,22 @@ const categories = [
     { name: "Open World", description: "Explore freely", symbol: "◎", color: "#70643b" }
 ];
 
+// Map standard category names to RAWG API genre slugs
+const genreSlugMap = {
+    "action": "action",
+    "adventure": "adventure",
+    "rpg": "role-playing-games-rpg",
+    "strategy": "strategy",
+    "simulation": "simulation",
+    "horror": "horror",
+    "racing": "racing",
+    "indie": "indie",
+    "casual": "casual",
+    "sports": "sports",
+    "multiplayer": "multiplayer",
+    "open world": "open-world"
+};
+
 // --------------------------------------------------
 // 3. PAGE STATE
 // --------------------------------------------------
@@ -170,8 +186,7 @@ const tabsContainer = document.getElementById("game-tabs");
 
 // --------------------------------------------------
 // 4. CATEGORY CAROUSEL
-// Category cards navigate to their own pages.
-// They do not filter Discover Games.
+// Category cards navigate to the browse page with query parameters.
 // --------------------------------------------------
 
 function getVisibleCategoryCount() {
@@ -190,12 +205,13 @@ function renderCategories() {
     categoryPage = Math.min(categoryPage, maxPage);
 
     categoryTrack.innerHTML = categories.map(category => {
-        const slug = category.name.toLowerCase().replace(/\s+/g, "-");
+        const key = category.name.toLowerCase();
+        const slug = genreSlugMap[key] || key.replace(/\s+/g, "-");
 
         return `
             <a
                 class="category-card"
-                href="/categories/${slug}"
+                href="/browse?genre=${slug}"
                 data-symbol="${category.symbol}"
                 style="--tile-color: ${category.color}"
             >

@@ -1,7 +1,7 @@
-require('dotenv').config();
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, "dev.env") });
 
 const express = require("express");
-const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -21,6 +21,7 @@ app.set("views", path.join(__dirname, "views"));
 // Serve CSS and JavaScript from the public folder.
 app.use("/css", express.static(path.join(__dirname, "public", "css")));
 app.use("/js", express.static(path.join(__dirname, "public", "js")));
+
 
 // Homepage.
 app.get("/", (req, res) => {
@@ -165,187 +166,273 @@ const discoverCache = new Map();
 let cachedStores = null;
 
 app.get("/api/discover", async (req, res) => {
-    const titles = String(req.query.titles || "")
-        .split(",")
-        .map(title => title.trim())
-        .filter(Boolean)
-        .slice(0, 10);
-
-    if (titles.length === 0) {
-        return res.status(400).json({
-            error: "Please provide game titles."
-        });
-    }
-
-    const cacheKey = titles.join("|").toLowerCase();
+    const tab = req.query.tab || 'sellers';
+    const cacheKey = `tab_${tab}`;
     const cached = discoverCache.get(cacheKey);
 
-    if (cached && Date.now() - cached.time < 5 * 60 * 1000) {
+    if (cached && Date.now() - cached.time < 10 * 60 * 1000 && Array.isArray(cached.games) && cached.games.length > 0) {
         return res.json(cached.games);
     }
 
-    const api = "https://www.cheapshark.com/api/1.0";
+    const cheapSharkApi = "https://www.cheapshark.com/api/1.0";
     const headers = { "User-Agent": "GameDime/1.0" };
 
     try {
-        // Fetch the store list only when we don't already have it.
         if (!cachedStores) {
-            const response = await fetch(`${api}/stores`, {
-                headers,
-                signal: AbortSignal.timeout(10000)
-            });
-
-            if (!response.ok) {
-                throw new Error("Could not load CheapShark stores.");
+            try {
+                const response = await fetch(`${cheapSharkApi}/stores`, { headers, signal: AbortSignal.timeout(5000) });
+                if (response.ok) cachedStores = await response.json();
+            } catch (e) {
+                cachedStores = [];
             }
-
-            cachedStores = await response.json();
         }
 
-        const storeNames = new Map(
-            cachedStores.map(store => [
-                String(store.storeID),
-                store.storeName
-            ])
-        );
+        const storeNames = new Map((cachedStores || []).map(s => [String(s.storeID), s.storeName]));
 
-        // Search each requested title, with at most three searches at once.
-        const searchResults = [];
-        let nextIndex = 0;
+        // 1. HANDLE SELLERS, SPECIALS, AND FREE USING CHEAPSHARK DEALS API
+        if (['sellers', 'specials', 'free'].includes(tab)) {
+            const dealsUrl = new URL(`${cheapSharkApi}/deals`);
+            dealsUrl.searchParams.set("pageSize", "40");
 
-        async function searchWorker() {
-            while (nextIndex < titles.length) {
-                const index = nextIndex++;
+            if (tab === 'sellers') dealsUrl.searchParams.set("sortBy", "Deal Rating");
+            if (tab === 'specials') dealsUrl.searchParams.set("sortBy", "Savings");
+            if (tab === 'free') {
+                dealsUrl.searchParams.set("lowerPrice", "0");
+                dealsUrl.searchParams.set("upperPrice", "0");
+            }
 
-                const url = new URL(`${api}/games`);
-                url.searchParams.set("title", titles[index]);
-                url.searchParams.set("limit", "10");
+            let response = await fetch(dealsUrl, { headers, signal: AbortSignal.timeout(5000) });
+            let rawDeals = response.ok ? await response.json() : [];
 
-                const response = await fetch(url, {
-                    headers,
-                    signal: AbortSignal.timeout(10000)
+            if (tab === 'free' && rawDeals.length === 0) {
+                const fallbackUrl = new URL(`${cheapSharkApi}/deals`);
+                fallbackUrl.searchParams.set("pageSize", "60");
+                fallbackUrl.searchParams.set("sortBy", "Price");
+                const fallbackRes = await fetch(fallbackUrl, { headers, signal: AbortSignal.timeout(5000) });
+                if (fallbackRes.ok) {
+                    const fallbackData = await fallbackRes.json();
+                    rawDeals = fallbackData.filter(d => Number(d.salePrice) === 0 || Number(d.savings) === 100);
+                }
+            }
+
+            const games = rawDeals.slice(0, 10).map(deal => ({
+                gameID: deal.gameID,
+                title: deal.title,
+                thumbnail: deal.thumb,
+                cheapestPrice: tab === 'free' ? "0.00" : deal.salePrice,
+                storeID: deal.storeID,
+                storeName: storeNames.get(String(deal.storeID)) || "Store",
+                dealID: deal.dealID,
+                dealUrl: `https://www.cheapshark.com/redirect?dealID=${deal.dealID}`
+            }));
+
+            if (games.length > 0) {
+                discoverCache.set(cacheKey, { time: Date.now(), games });
+                return res.json(games);
+            }
+        }
+
+        // 2. HANDLE NEW RELEASES AND UPCOMING USING RAWG API + CHEAPSHARK PRICING
+        if (['new', 'upcoming'].includes(tab)) {
+            const rawgKey = process.env.RAWG_API_KEY;
+
+            if (!rawgKey) {
+                console.error("RAWG_API_KEY is missing from environment variables.");
+                return res.json([]);
+            }
+
+            const rawgUrl = new URL("https://api.rawg.io/api/games");
+            rawgUrl.searchParams.set("key", rawgKey);
+            rawgUrl.searchParams.set("page_size", "10");
+
+            const today = new Date().toISOString().split('T')[0];
+            const sixMonthsAgo = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+            const nextYear = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+            if (tab === 'new') {
+                rawgUrl.searchParams.set("dates", `${sixMonthsAgo},${today}`);
+                rawgUrl.searchParams.set("ordering", "-released");
+            } else if (tab === 'upcoming') {
+                rawgUrl.searchParams.set("dates", `${today},${nextYear}`);
+                rawgUrl.searchParams.set("ordering", "released");
+            }
+
+            try {
+                const rawgRes = await fetch(rawgUrl, {
+                    headers: { "User-Agent": "GameDime/1.0" },
+                    signal: AbortSignal.timeout(12000)
                 });
 
-                if (!response.ok) {
-                    throw new Error("CheapShark game search failed.");
+                if (!rawgRes.ok) {
+                    console.error(`RAWG API error status: ${rawgRes.status}`);
+                    return res.json([]);
                 }
 
-                const results = await response.json();
+                const rawgData = await rawgRes.json();
+                const rawgGames = rawgData.results || [];
 
-                const normalize = value =>
-                    String(value || "")
-                        .toLowerCase()
-                        .replace(/[^a-z0-9]/g, "");
+                const games = await Promise.all(rawgGames.map(async (rawgGame) => {
+                    let cheapestPrice = tab === 'upcoming' ? "Coming Soon" : "$59.99";
+                    let dealID = null;
+                    let storeID = null;
+                    let cheapSharkGameID = null;
+                    let storeName = tab === 'upcoming' ? "Upcoming Release" : "Various Stores";
 
-                const wanted = normalize(titles[index]);
+                    if (tab !== 'upcoming') {
+                        try {
+                            const cleanTitle = rawgGame.name.split(/[:–-]/)[0].trim();
 
-                const match =
-                    results.find(game =>
-                        normalize(game.external) === wanted
-                    ) ||
-                    results.find(game => {
-                        const found = normalize(game.external);
-                        return found.includes(wanted) ||
-                            wanted.includes(found);
-                    });
+                            const csUrl = new URL(`${cheapSharkApi}/games`);
+                            csUrl.searchParams.set("title", cleanTitle);
+                            csUrl.searchParams.set("limit", "1");
 
-                searchResults[index] = match || null;
+                            const csRes = await fetch(csUrl, { headers, signal: AbortSignal.timeout(3000) });
+                            if (csRes.ok) {
+                                const csData = await csRes.json();
+                                if (csData && csData.length > 0) {
+                                    cheapSharkGameID = csData[0].gameID;
+                                    if (csData[0].cheapest) {
+                                        cheapestPrice = `${csData[0].cheapest}`;
+                                    }
+                                    dealID = csData[0].cheapestDealID || null;
+                                }
+                            }
+                        } catch (e) {
+                            // Fallback if network/timeout fails
+                        }
+                    }
+
+                    return {
+                        gameID: cheapSharkGameID || rawgGame.id,
+                        title: rawgGame.name,
+                        thumbnail: rawgGame.background_image || null,
+                        cheapestPrice: cheapestPrice,
+                        storeID: storeID,
+                        storeName: storeName,
+                        dealID: dealID,
+                        dealUrl: dealID ? `https://www.cheapshark.com/redirect?dealID=${dealID}` : `https://rawg.io/games/${rawgGame.slug}`
+                    };
+                }));
+
+                if (games.length > 0) {
+                    discoverCache.set(cacheKey, { time: Date.now(), games });
+                    return res.json(games);
+                }
+            } catch (rawgErr) {
+                console.error("RAWG fetch failed:", rawgErr.message);
             }
         }
 
-        await Promise.all([
-            searchWorker(),
-            searchWorker(),
-            searchWorker()
-        ]);
+        res.json([]);
 
-        const uniqueGames = [
-            ...new Map(
-                searchResults
-                    .filter(Boolean)
-                    .map(game => [game.gameID, game])
-            ).values()
-        ];
-
-        if (uniqueGames.length === 0) {
-            discoverCache.set(cacheKey, {
-                time: Date.now(),
-                games: []
-            });
-
-            return res.json([]);
-        }
-
-        // Fetch deal details for all matched games in one request.
-        const ids = uniqueGames.map(game => game.gameID);
-        const detailsUrl = new URL(`${api}/games`);
-        detailsUrl.searchParams.set("ids", ids.join(","));
-
-        const detailsResponse = await fetch(detailsUrl, {
-            headers,
-            signal: AbortSignal.timeout(10000)
-        });
-
-        if (!detailsResponse.ok) {
-            throw new Error("Could not load CheapShark deal details.");
-        }
-
-        const details = await detailsResponse.json();
-
-        const games = uniqueGames.map(game => {
-            const gameDetails = details[game.gameID];
-            const deals = gameDetails?.deals || [];
-
-            const cheapestDeal = deals
-                .filter(deal =>
-                    Number.isFinite(Number(deal.price)) &&
-                    Number(deal.price) >= 0
-                )
-                .sort((a, b) =>
-                    Number(a.price) - Number(b.price)
-                )[0];
-
-            const dealID = cheapestDeal?.dealID ||
-                game.cheapestDealID;
-
-            return {
-                gameID: game.gameID,
-                title: game.external,
-                thumbnail: game.thumb,
-                cheapestPrice: cheapestDeal?.price ??
-                    game.cheapest ??
-                    null,
-                storeID: cheapestDeal?.storeID ?? null,
-                storeName: cheapestDeal
-                    ? storeNames.get(String(cheapestDeal.storeID)) ||
-                      "Unknown store"
-                    : null,
-                dealID,
-                dealUrl: dealID
-                    ? `https://www.cheapshark.com/redirect?dealID=${dealID}`
-                    : null
-            };
-        }).filter(game =>
-            game.cheapestPrice !== null &&
-            game.cheapestPrice !== undefined
-        );
-
-        discoverCache.set(cacheKey, {
-            time: Date.now(),
-            games
-        });
-
-        res.json(games);
     } catch (error) {
         console.error("Discover API error:", error.message);
-
-        res.status(502).json({
-            error: "Could not retrieve games from CheapShark."
-        });
+        res.status(502).json({ error: "Could not retrieve games." });
     }
 });
 
-
 app.listen(PORT, () => {
     console.log(`GameDime running at http://localhost:${PORT}`);
+});
+
+// Render the Browse View
+app.get("/browse", (req, res) => {
+    res.render("browse");
+});
+
+
+// RAWG-Powered Browse Endpoint with Native Genres & Accurate Pagination
+app.get("/api/browse", async (req, res) => {
+    try {
+        const { search, genre, platform, sortBy, page = 1 } = req.query;
+        const pageNum = parseInt(page, 10) || 1;
+        const limitNum = 24;
+
+        const rawgApiKey = process.env.RAWG_API_KEY;
+        if (!rawgApiKey) {
+            return res.status(500).json({ error: "RAWG API key is missing in environment variables." });
+        }
+
+        const apiUrl = new URL("https://api.rawg.io/api/games");
+        apiUrl.searchParams.set("key", rawgApiKey);
+        apiUrl.searchParams.set("page", String(pageNum));
+        apiUrl.searchParams.set("page_size", String(limitNum));
+
+        // Filter by title search
+        if (search) {
+            apiUrl.searchParams.set("search", search);
+        }
+
+        // Filter by genre slug (e.g., 'action', 'role-playing-games-rpg', 'indie')
+        if (genre && genre !== "all") {
+            apiUrl.searchParams.set("genres", genre);
+        }
+
+        // Filter by parent platform (e.g., 4 for PC, 1 for PlayStation, 2 for Xbox, 7 for Nintendo)
+        if (platform && platform !== "all") {
+            apiUrl.searchParams.set("parent_platforms", platform);
+        }
+
+        // Apply RAWG ordering parameters
+        if (sortBy) {
+            switch (sortBy) {
+                case "rating":
+                    apiUrl.searchParams.set("ordering", "-rating");
+                    break;
+                case "released":
+                    apiUrl.searchParams.set("ordering", "-released");
+                    break;
+                case "name":
+                    apiUrl.searchParams.set("ordering", "name");
+                    break;
+                case "popularity":
+                default:
+                    apiUrl.searchParams.set("ordering", "-added");
+                    break;
+            }
+        } else {
+            apiUrl.searchParams.set("ordering", "-added"); // Default to most added/popular
+        }
+
+        const response = await fetch(apiUrl, { signal: AbortSignal.timeout(15000) });
+        if (!response.ok) throw new Error(`RAWG API error: ${response.statusText}`);
+
+        const data = await response.json();
+        const totalMatches = data.count || 0; // Live total count matching active filters
+        const dynamicTotalPages = Math.max(1, Math.ceil(totalMatches / limitNum));
+
+        const mappedGames = (data.results || []).map(game => {
+            // Extract primary genre names
+            const genreList = game.genres && game.genres.length > 0
+                ? game.genres.map(g => g.name).slice(0, 2).join(" / ")
+                : "Digital";
+
+            // Extract main platform names
+            const platformList = game.parent_platforms && game.parent_platforms.length > 0
+                ? game.parent_platforms.map(p => p.platform.name).slice(0, 3).join(", ")
+                : "PC / Console";
+
+            return {
+                id: game.id,
+                title: game.name,
+                thumbnail: game.background_image || "/css/placeholder.jpg",
+                genres: genreList,
+                platforms: platformList,
+                rating: game.rating ? game.rating.toFixed(1) : "N/A",
+                released: game.released ? game.released.split("-")[0] : "TBA",
+                price: "View Deals" // RAWG covers catalog metadata; pricing can link to CheapShark deal search
+            };
+        });
+
+        res.json({
+            games: mappedGames,
+            page: pageNum,
+            totalGames: totalMatches,
+            totalPages: dynamicTotalPages,
+            hasMore: pageNum < dynamicTotalPages
+        });
+    } catch (error) {
+        console.error("RAWG Browse API Error:", error.message);
+        res.status(502).json({ error: "Unable to load games from RAWG." });
+    }
 });
