@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Games - GameDime</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="bg-dark text-light">
+
+    <!-- Navigation Header -->
+    <header class="navbar">
+        <div class="logo"><strong>G</strong> GameDime</div>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/browse" class="active">Browse Games</a>
+            <a href="/wishlist">Wishlist</a>
+        </nav>
+        <div class="search-bar">
+            <input type="text" id="headerSearch" placeholder="Search games...">
+        </div>
+    </header>
+
+    <div class="browse-container">
+        <!-- Filter Sidebar (PlayStation Store Style) -->
+        <aside class="filter-sidebar">
+            <h3>Filters</h3>
+
+            <!-- Category/Genre -->
+            <div class="filter-group">
+                <label for="genreFilter">Genre</label>
+                <select id="genreFilter">
+                    <option value="">All Genres</option>
+                    <option value="action">Action</option>
+                    <option value="role-playing-games-rpg">RPG</option>
+                    <option value="shooter">Shooter</option>
+                    <option value="adventure">Adventure</option>
+                    <option value="strategy">Strategy</option>
+                    <option value="indie">Indie</option>
+                </select>
+            </div>
+
+            <!-- Platform -->
+            <div class="filter-group">
+                <label for="platformFilter">Platform</label>
+                <select id="platformFilter">
+                    <option value="">All Platforms</option>
+                    <option value="4">PC</option>
+                    <option value="187">PlayStation 5</option>
+                    <option value="186">Xbox Series X</option>
+                    <option value="7">Nintendo Switch</option>
+                </select>
+            </div>
+
+            <!-- Price Range Slider -->
+            <div class="filter-group">
+                <div class="filter-header">
+                    <label>Max Price</label>
+                    <span id="priceDisplay">$100+</span>
+                </div>
+                <input type="range" id="priceSlider" min="0" max="100" step="5" value="100">
+            </div>
+
+            <!-- Sorting -->
+            <div class="filter-group">
+                <label for="sortFilter">Sort By</label>
+                <select id="sortFilter">
+                    <option value="-added">Popularity</option>
+                    <option value="-released">Release Date</option>
+                    <option value="-rating">Rating</option>
+                </select>
+            </div>
+
+            <button id="resetFilters" class="btn-reset">Reset Filters</button>
+        </aside>
+
+        <!-- Main Content Area (Steam Store Cards Grid) -->
+        <main class="browse-content">
+            <div class="content-header">
+                <h2>Browse Games</h2>
+                <span id="resultsCount">Loading...</span>
+            </div>
+
+            <div id="gamesGrid" class="games-grid">
+                <!-- Game cards populate here dynamically -->
+            </div>
+
+            <!-- Pagination Controls -->
+            <div class="pagination-container" id="paginationContainer">
+                <button id="prevPage" class="btn-page" disabled>Previous</button>
+                <span id="pageIndicator">Page 1</span>
+                <button id="nextPage" class="btn-page">Next</button>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/browse.js"></script>
+</body>
+
+</html>

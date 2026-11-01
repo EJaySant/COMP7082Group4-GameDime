@@ -1,4 +1,3 @@
-
 :root {
     --background: #101923;
     --surface: #182a3a;
@@ -544,6 +543,175 @@ input:focus-visible {
     font-size: 0.75rem;
 }
 
+/* Ensure browse container handles layout properly */
+.browse-container {
+    display: flex;
+    gap: 2rem;
+    padding: 2rem;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+/* Sidebar width fixed */
+.filter-sidebar {
+    width: 280px;
+    background: #1b2838;
+    padding: 1.5rem;
+    border-radius: 8px;
+    flex-shrink: 0;
+    height: fit-content;
+}
+
+/* CRITICAL: Allow browse content to take up the remaining width */
+.browse-content {
+    flex-grow: 1;
+    min-width: 0;
+    /* Prevents flex items from overflowing */
+}
+
+/* Responsive grid fitting 4-5 games per row */
+.games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.5rem;
+    width: 100%;
+}
+
+/* Ensure images don't blow out card proportions */
+.game-card {
+    background: #16202d;
+    border-radius: 8px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+}
+
+.game-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.card-media img {
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+}
+
+.filter-group {
+    margin-bottom: 1.5rem;
+}
+
+.filter-group label {
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 0.4rem;
+    color: #8f98a0;
+}
+
+.filter-group select,
+.filter-group input[type="range"] {
+    width: 100%;
+    padding: 0.5rem;
+    background: #101822;
+    color: #fff;
+    border: 1px solid #2a475e;
+    border-radius: 4px;
+}
+
+.filter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-details {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.card-platforms {
+    font-size: 0.75rem;
+    color: #66c0f4;
+    margin-bottom: 0.25rem;
+}
+
+.card-title {
+    font-size: 1rem;
+    margin: 0 0 0.5rem 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.card-footer {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.75rem;
+}
+
+.price-active {
+    color: #a4d007;
+    font-weight: bold;
+}
+
+.price-muted {
+    color: #e5c158;
+    font-size: 0.85rem;
+}
+
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+    padding-bottom: 2rem;
+}
+
+.btn-page {
+    background: #2a475e;
+    color: #fff;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.2s;
+}
+
+.btn-page:hover:not(:disabled) {
+    background: #66c0f4;
+    color: #101822;
+}
+
+.btn-page:disabled {
+    background: #16202d;
+    color: #485768;
+    cursor: not-allowed;
+}
+
+#pageIndicator {
+    color: #c7d5e0;
+    font-weight: 500;
+}
+
+.page-jump-dropdown {
+    background: #101822;
+    color: #fff;
+    border: 1px solid #2a475e;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
 @media (max-width: 850px) {
     .navbar {
         flex-wrap: wrap;
@@ -657,6 +825,7 @@ input:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
