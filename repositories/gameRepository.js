@@ -1,0 +1,90 @@
+const { database } = require("../databaseConnection.js");
+const { Game } = require("../models/game.js");
+
+const mongodbDatabase = process.env.MONGODB_DATABASE;
+
+const gameCollection = database.db(mongodbDatabase).collection("games");
+
+// the logs are good for now while we test, but should be removed later
+
+async function insert(game) {
+    const result = await gameCollection.insertOne(game);
+    game.id = result.insertedId;
+    console.log(`Inserted game with ID: ${game.id}`);
+    return game;
+}
+
+async function update(game) {
+    const result = await gameCollection.updateOne({ _id: game.id }, { $set: game });
+    console.log(`Updated ${result.modifiedCount} document(s)`);
+};
+
+async function remove(game) {
+    const result = await gameCollection.deleteOne({ _id: game.id });
+    console.log(`Deleted ${result.deletedCount} document(s)`);
+}
+
+async function removeById(gameId) {
+    const result = await gameCollection.deleteOne({ _id: gameId });
+    console.log(`Deleted ${result.deletedCount} document(s)`);
+}
+
+async function findById(gameId) {
+    const result = await gameCollection.findOne({ _id: gameId });
+    if (result) {
+        console.log(`Game found with ID: ${gameId}`);
+        return new Game(result);
+    } else {
+        console.log(`No game found with ID: ${gameId}`);
+        return null;
+    }
+}
+
+async function findByPage(pageNumber, pageSize) {
+    const pageSkips = (pageNumber - 1) * pageSize;
+    const cursor = gameCollection.find().skip(pageSkips).limit(pageSize);
+    const results = await cursor.toArray();
+    console.log(`Found ${results.length} game(s) on page ${pageNumber}`);
+    return results.map(result => new Game(result));
+}
+
+async function findByTitle(title) {
+    const cursor = gameCollection.find({ title: { $regex: title, $options: "i" } });
+    const results = await cursor.toArray();
+    console.log(`Found ${results.length} game(s) with title: ${title}`);
+    return results.map(result => new Game(result));
+}
+
+async function findByGenre(genre) {
+    const cursor = gameCollection.find({ genre: { $regex: genre, $options: "i" } });
+    const results = await cursor.toArray();
+    console.log(`Found ${results.length} game(s) with genre: ${genre}`);
+    return results.map(result => new Game(result));
+}
+
+async function findByPlatform(platform) {
+    const cursor = gameCollection.find({ platform: { $regex: platform, $options: "i" } });
+    const results = await cursor.toArray();
+    console.log(`Found ${results.length} game(s) with platform: ${platform}`);
+    return results.map(result => new Game(result));
+}
+
+async function findByISOCountryCode(countryCode) {
+    const cursor = gameCollection.find({ isoCountryCode: { $regex: countryCode, $options: "i" } });
+    const results = await cursor.toArray();
+    console.log(`Found ${results.length} game(s) with ISO country code: ${countryCode}`);
+    return results.map(result => new Game(result));
+}
+
+module.exports = {
+    insert,
+    update,
+    remove,
+    removeById,
+    findById,
+    findByPage,
+    findByTitle,
+    findByGenre,
+    findByPlatform,
+    findByISOCountryCode
+};
