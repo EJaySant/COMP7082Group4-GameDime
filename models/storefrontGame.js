@@ -32,4 +32,4 @@ class StorefrontGame {
     }
 }
 
-models.export = { StorefrontGame };
+module.exports = { StorefrontGame };
