@@ -2,6 +2,8 @@ require("dotenv").config();
 
 const path = require("path");
 const express = require("express");
+const session = require("express-session");
+const userRoutes = require("./routes/userRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -22,14 +24,22 @@ app.set("views", path.join(__dirname, "views"));
 app.use("/css", express.static(path.join(__dirname, "public", "css")));
 app.use("/js", express.static(path.join(__dirname, "public", "js")));
 
+// Middleware for parsing form data and sessions
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(session({
+    secret: process.env.SESSION_SECRET || 'gamedime-secret-key',
+    resave: false,
+    saveUninitialized: false
+}));
+
+// Mount user routes (login / register)
+app.use("/", userRoutes);
+
 
 // Homepage.
 app.get("/", (req, res) => {
     res.render("home");
-});
-
-app.get("/login", (req, res) => {
-    res.render("login");
 });
 
 app.get("/game-deals/:id", (req, res) => {
