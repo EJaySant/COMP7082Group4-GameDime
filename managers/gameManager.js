@@ -1,10 +1,25 @@
 require('dotenv').config();
 const gameRepository = require('../repositories/gameRepository');
 
-const rawgApiKey = process.env.RAWG_API_KEY;
-const rawgApiGamesUrl = `https://api.rawg.io/api/games?key=${rawgApiKey}`;
-
 async function scanGames() {
+    const games = fetchRAWGGames();
+    if (games == null) {
+        throw new Error("Could not retrieve games from RAWG API");
+    } 
+
+    for (const game of games) {
+        await gameRespository.findByTitle(game.title).then(async existingGame => {
+            if (!existingGame) {
+                await gameRepository.insert(game);
+            } 
+        });
+    }
+}
+
+async function fetchRAWGGames() {
+    const rawgApiKey = process.env.RAWG_API_KEY;
+    const rawgApiGamesUrl = `https://api.rawg.io/api/games?key=${rawgApiKey}`;
+
     try {
 
         const response = await fetch(rawgApiGamesUrl);
@@ -21,16 +36,11 @@ async function scanGames() {
             };
         });
 
-        for (const game of games) {
-            await gameRespository.findByTitle(game.title).then(async existingGame => {
-                if (!existingGame) {
-                    await gameRepository.insert(game);
-                } 
-            });
-        }
+        return games;
 
     } catch (error) {
         console.error('Error scanning games:', error);
+        return null;
     }
 }
 
