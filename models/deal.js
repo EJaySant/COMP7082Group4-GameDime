@@ -1,6 +1,6 @@
 const initializationErrorHandler = require('./initializationErrorHandler');
 
-class StorefrontGame {
+class Deal {
     constructor(
         {
             id,
@@ -32,4 +32,4 @@ class StorefrontGame {
     }
 }
 
-module.exports = { StorefrontGame };
+module.exports = { Deal };

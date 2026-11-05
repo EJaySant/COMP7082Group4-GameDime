@@ -1,0 +1,80 @@
+const { database } = require("../databaseConnection");
+const { Deal } = require("../models/deal");
+
+const mongodbDatabase = process.env.MONGODB_DATABASE;
+
+const dealCollection = database.db(mongodbDatabase).collection("deal");
+
+async function insert(deal) {
+    const result = await dealCollection.insertOne(deal);
+    deal.id = result.insertedId;
+    console.log(`Inserted storefront game with ID: ${deal.id}`);
+    return deal;
+}
+
+async function update(deal) {
+    const result = await dealCollection.updateOne({ _id: deal.id }, { $set: deal });
+    console.log(`Updated ${result.modifiedCount} document(s)`);
+}
+
+async function remove(deal) {
+    const result = await dealCollection.deleteOne({ _id: deal.id });
+    console.log(`Deleted ${result.deletedCount} document(s)`);
+}
+
+async function removeById(dealId) {
+    const result = await dealCollection.deleteOne({ _id: dealId });
+    console.log(`Deleted ${result.deletedCount} document(s)`);
+}
+
+async function findByPage(pageNumber, pageSize) {
+    const pageSkips = (pageNumber - 1) * pageSize;
+    const cursor = dealCollection.find().skip(pageSkips).limit(pageSize);
+    const results = await cursor.toArray();
+    console.log(`Found ${results.length} storefront game(s) on page ${pageNumber}`);
+    return results.map(result => new Deal(result));
+}
+
+async function findById(dealId) {
+    const result = await dealCollection.findOne({ _id: dealId });
+    if (result) {
+        console.log(`Storefront game found with ID: ${dealId}`);
+        return new Deal(result);
+    } else {
+        console.log(`No storefront game found with ID: ${dealId}`);
+        return null;
+    }
+}
+
+async function findByGameId(gameId) {
+    const cursor = dealCollection.find({ gameID: gameId });
+    const results = await cursor.toArray();
+    console.log(`Found ${results.length} storefront game(s) for game ID: ${gameId}`);
+    return results.map(result => new Deal(result));
+}
+
+async function findByStorefrontId(storefrontId) {
+    const cursor = dealCollection.find({ storefrontID: storefrontId });
+    const results = await cursor.toArray();
+    console.log(`Found ${results.length} storefront game(s) for storefront ID: ${storefrontId}`);
+    return results.map(result => new Deal(result));
+}
+
+async function findByMinMaxPriceUSD(min, max) {
+    const cursor = dealCollection.find({priceUSD: { $gte: min, $lte: max }});
+    const results = await cursor.toArray();
+    console.log(`Found ${results.length} storefront game(s) between ${min} and ${max} USD`);
+    return results.map(result => new Deal(result));
+}
+
+module.exports = {
+    insert,
+    update,
+    remove,
+    removeById,
+    findByPage,
+    findById,
+    findByGameId,
+    findByStorefrontId,
+    findByMinMaxPriceUSD
+};
