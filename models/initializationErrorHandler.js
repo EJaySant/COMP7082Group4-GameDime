@@ -1,6 +1,6 @@
-const { Genre } = require('./genreEnum.js');
-const { Platform } = require('./platformEnum.js');
-const { ISOCountryCode } = require('./isoCountryCodeEnum.js');
+const { Genre } = require('./genreEnum');
+const { Platform } = require('./platformEnum');
+const { ISOCountryCode } = require('./isoCountryCodeEnum');
 
 function isNonNegativeNumber(value) {
     return typeof value === 'number' && value >= 0;

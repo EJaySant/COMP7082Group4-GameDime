@@ -1,4 +1,4 @@
-const initializationErrorHandler = require('./initializationErrorHandler.js');
+const initializationErrorHandler = require('./initializationErrorHandler');
 
 class Game {
     constructor(

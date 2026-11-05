@@ -1,5 +1,5 @@
-const { database } = require("../databaseConnection.js");
-const { Storefront } = require("../models/storefront.js");
+const { database } = require("../databaseConnection");
+const { Storefront } = require("../models/storefront");
 
 const mongodbDatabase = process.env.MONGODB_DATABASE;
 

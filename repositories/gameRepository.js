@@ -1,5 +1,5 @@
-const { database } = require("../databaseConnection.js");
-const { Game } = require("../models/game.js");
+const { database } = require("../databaseConnection");
+const { Game } = require("../models/game");
 
 const mongodbDatabase = process.env.MONGODB_DATABASE;
 
