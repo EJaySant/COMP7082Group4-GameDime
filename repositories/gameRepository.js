@@ -5,8 +5,6 @@ const mongodbDatabase = process.env.MONGODB_DATABASE;
 
 const gameCollection = database.db(mongodbDatabase).collection("games");
 
-// the logs are good for now while we test, but should be removed later
-
 async function insert(game) {
     const result = await gameCollection.insertOne(game);
     game.id = result.insertedId;
