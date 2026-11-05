@@ -36,6 +36,10 @@ async function getStorefrontsByIsoCountryCode(isoCountryCode) {
     return await storefrontRepository.findByIsoCountryCode(isoCountryCode);
 }
 
+async function getStorefrontsByGameId(gameId) {
+    return await storefrontRepository.findByGameId(gameId);
+}
+
 module.exports = {
     insertStorefront,
     updateStorefront,
