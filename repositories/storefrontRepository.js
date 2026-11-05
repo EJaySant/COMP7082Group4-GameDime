@@ -4,6 +4,7 @@ const { Storefront } = require("../models/storefront");
 const mongodbDatabase = process.env.MONGODB_DATABASE;
 
 const storefrontCollection = database.db(mongodbDatabase).collection("storefront");
+const storefrontGameCollection = database.db(mongodbDatabase).collection("storefrontgame");
 
 async function insert(storefront) {
     const result = await storefrontCollection.insertOne(storefront);
@@ -67,6 +68,15 @@ async function findByIsoCountryCode(isoCountryCode) {
     return results.map(result => new Storefront(result));
 }
 
+async function findByGameId(id) {
+    const cursor = storefrontGameCollection.find({ gameId: id });
+    const results = await cursor.toArray();
+    console.log(`Found ${results.length} storefront(s) for game ID: ${id}`);
+    const storefrontIds = results.map(result => result.storefrontId);
+    const storefronts = await storefrontCollection.find({ _id: { $in: storefrontIds } }).toArray();
+    return storefronts.map(result => new Storefront(result));
+}
+
 module.exports = {
     insert,
     remove,
@@ -76,5 +86,6 @@ module.exports = {
     findById,
     findByName,
     findByPlatform,
-    findByIsoCountryCode
+    findByIsoCountryCode,
+    findByGameId
 };
