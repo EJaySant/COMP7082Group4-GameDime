@@ -1,18 +1,50 @@
 const storefrontRepository = require('../repositories/storefrontRepository');
 
-function insertStorefront(storefront) {
+async function scanStorefronts() {
+    const storefronts = await fetchCheapSharkStorefronts();
+    if (storefronts == null) {
+        throw new Error("Could not retrieve storefronts from CheapShark API");
+    }
+
+    for (const storefront of storefronts) {
+        const existingStorefront = await storefrontRepository.getAll();
+        if (!existingStorefront.some(s => s.name.toLowerCase() === storefront.name.toLowerCase())) {
+            await storefrontRepository.insert(storefront);
+        }
+    }
+}
+
+async function fetchCheapSharkStorefronts() {
+    const cheapSharkBaseUrl = `https://www.cheapshark.com/api/1.0/`;
+    try {
+        const response = await fetch(`${cheapSharkBaseUrl}stores`);
+        if (!response.ok) {
+            throw new Error(`Failed to fetch storefronts from CheapShark API: ${response.statusText}`);
+        }
+        const data = await response.json();
+        return data.map(store => new Storefront({
+            name: store.storeName,
+            cheapSharkStorefrontID: store.storeID,
+        }));
+    } catch (error) {
+        console.error('Error fetching storefronts from CheapShark:', error);
+        return [];
+    }
+}
+
+async function insertStorefront(storefront) {
     return storefrontRepository.insert(storefront);
 }
 
-function updateStorefront(storefront) {
+async function updateStorefront(storefront) {
     return storefrontRepository.update(storefront);
 }
 
-function deleteStorefront(storefront) {
+async function deleteStorefront(storefront) {
     return storefrontRepository.remove(storefront);
 }
 
-function deleteStorefrontById(storefrontId) {
+async function deleteStorefrontById(storefrontId) {
     return storefrontRepository.removeById(storefrontId);
 }
 
@@ -41,9 +73,11 @@ async function getStorefrontsByGameId(gameId) {
 }
 
 module.exports = {
+    scanStorefronts,
     insertStorefront,
     updateStorefront,
     deleteStorefront,
+    deleteStorefrontById,
     getAllStorefronts,
     getStorefrontById,
     getStorefrontsByName,
