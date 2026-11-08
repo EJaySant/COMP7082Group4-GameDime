@@ -12,10 +12,10 @@ async function getGames(req, res) {
     }
 }
 
-async function getGamesById(req, res) {
+async function getGameById(req, res) {
     const gameId = req.params.id;
     try {
-        const game = await gameManager.getGamesById(gameId);
+        const game = await gameManager.getGameById(gameId);
         if (game) {
             res.status(200).json(game);
         } else {
@@ -73,7 +73,7 @@ async function getGamesByIsoCountryCode(req, res) {
 
 module.exports = {
     getGames,
-    getGamesById,
+    getGameById,
     getGamesByTitle,
     getGamesByGenre,
     getGamesByPlatform,
