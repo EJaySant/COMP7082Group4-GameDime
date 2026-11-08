@@ -504,6 +504,18 @@ input:focus-visible {
     font-size: 0.75rem;
 }
 
+.game-price .game-deal-link {
+    display: inline-block;
+    color: var(--accent);
+    font-size: 0.75rem;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.game-price .game-deal-link:hover {
+    color: white;
+}
+
 .game-price .original-price {
     color: var(--muted);
     text-decoration: line-through;
