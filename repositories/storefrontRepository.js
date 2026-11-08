@@ -3,8 +3,8 @@ const { Storefront } = require("../models/storefront");
 
 const mongodbDatabase = process.env.MONGODB_DATABASE;
 
-const storefrontCollection = database.db(mongodbDatabase).collection("storefront");
-const storefrontGameCollection = database.db(mongodbDatabase).collection("storefrontgame");
+const storefrontCollection = database.db(mongodbDatabase).collection("Storefront");
+const storefrontGameCollection = database.db(mongodbDatabase).collection("StorefrontGame");
 
 async function insert(storefront) {
     const result = await storefrontCollection.insertOne(storefront);
@@ -31,14 +31,20 @@ async function removeById(storefrontId) {
 async function findAll() {
     const results = await storefrontCollection.find().toArray();
     console.log(`Found ${results.length} storefront(s)`);
-    return results.map(result => new Storefront(result));
+    return results.map(result => new Storefront({
+        ...result,
+        id: result._id
+    }));
 }
 
 async function findById(storefrontId) {
     const result = await storefrontCollection.findOne({ _id: storefrontId });
     if (result) {
         console.log(`Storefront found with ID: ${storefrontId}`);
-        return new Storefront(result);
+        return new Storefront({
+            ...result,
+            id: result._id
+        });
     } else {
         console.log(`No storefront found with ID: ${storefrontId}`);
         return null;
@@ -49,14 +55,20 @@ async function findByName(name) {
     const cursor = storefrontCollection.find({ name: { $regex: name, $options: "i" } });
     const results = await cursor.toArray();
     console.log(`Found ${results.length} storefront(s) with name: ${name}`);
-    return results.map(result => new Storefront(result));
+    return results.map(result => new Storefront({
+        ...result,
+        id: result._id
+    }));
 }
 
 async function findByPlatform(platform) {
     const cursor = storefrontCollection.find({ platforms: platform });
     const results = await cursor.toArray();
     console.log(`Found ${results.length} storefront(s) with platform: ${platform}`);
-    return results.map(result => new Storefront(result));
+    return results.map(result => new Storefront({
+        ...result,
+        id: result._id
+    }));
 }
 
 async function findByIsoCountryCode(isoCountryCode) {
@@ -65,7 +77,10 @@ async function findByIsoCountryCode(isoCountryCode) {
     });
     const results = await cursor.toArray();
     console.log(`Found ${results.length} storefront(s) with ISO country code: ${isoCountryCode}`);
-    return results.map(result => new Storefront(result));
+    return results.map(result => new Storefront({
+        ...result,
+        id: result._id
+    }));
 }
 
 async function findByGameId(id) {
@@ -74,7 +89,10 @@ async function findByGameId(id) {
     console.log(`Found ${results.length} storefront(s) for game ID: ${id}`);
     const storefrontIds = results.map(result => result.storefrontId);
     const storefronts = await storefrontCollection.find({ _id: { $in: storefrontIds } }).toArray();
-    return storefronts.map(result => new Storefront(result));
+    return storefronts.map(result => new Storefront({
+        ...result,
+        id: result._id
+    }));
 }
 
 module.exports = {

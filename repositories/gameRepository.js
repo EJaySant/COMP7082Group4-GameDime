@@ -3,7 +3,7 @@ const { Game } = require("../models/game");
 
 const mongodbDatabase = process.env.MONGODB_DATABASE;
 
-const gameCollection = database.db(mongodbDatabase).collection("games");
+const gameCollection = database.db(mongodbDatabase).collection("Game");
 
 async function insert(game) {
     const result = await gameCollection.insertOne(game);
@@ -31,7 +31,10 @@ async function findById(gameId) {
     const result = await gameCollection.findOne({ _id: gameId });
     if (result) {
         console.log(`Game found with ID: ${gameId}`);
-        return new Game(result);
+        return new Game({
+            ...result,
+            id: result._id
+        });
     } else {
         console.log(`No game found with ID: ${gameId}`);
         return null;
@@ -43,35 +46,50 @@ async function findByPage(pageNumber, pageSize) {
     const cursor = gameCollection.find().skip(pageSkips).limit(pageSize);
     const results = await cursor.toArray();
     console.log(`Found ${results.length} game(s) on page ${pageNumber}`);
-    return results.map(result => new Game(result));
+    return results.map(result => new Game({
+        ...result,
+        id: result._id
+    }));
 }
 
 async function findByTitle(title) {
     const cursor = gameCollection.find({ title: { $regex: title, $options: "i" } });
     const results = await cursor.toArray();
     console.log(`Found ${results.length} game(s) with title: ${title}`);
-    return results.map(result => new Game(result));
+    return results.map(result => new Game({
+        ...result,
+        id: result._id
+    }));
 }
 
 async function findByGenre(genre) {
     const cursor = gameCollection.find({ genre: { $regex: genre, $options: "i" } });
     const results = await cursor.toArray();
     console.log(`Found ${results.length} game(s) with genre: ${genre}`);
-    return results.map(result => new Game(result));
+    return results.map(result => new Game({
+        ...result,
+        id: result._id
+    }));
 }
 
 async function findByPlatform(platform) {
     const cursor = gameCollection.find({ platform: { $regex: platform, $options: "i" } });
     const results = await cursor.toArray();
     console.log(`Found ${results.length} game(s) with platform: ${platform}`);
-    return results.map(result => new Game(result));
+    return results.map(result => new Game({
+        ...result,
+        id: result._id
+    }));
 }
 
 async function findByISOCountryCode(countryCode) {
     const cursor = gameCollection.find({ isoCountryCode: { $regex: countryCode, $options: "i" } });
     const results = await cursor.toArray();
     console.log(`Found ${results.length} game(s) with ISO country code: ${countryCode}`);
-    return results.map(result => new Game(result));
+    return results.map(result => new Game({
+        ...result,
+        id: result._id
+    }));
 }
 
 module.exports = {
