@@ -312,6 +312,8 @@ module.exports = {
     fetchIGDBGenres,
     fetchIGDBPlatforms,
     fetchIGDBCountryCode,
+    fetchIGDBCompanies,
+    fetchIGDBCoverURL,
     mapNameToEnumValue,
     fetchCheapSharkRequest
 };
