@@ -10,11 +10,11 @@ function isNumberBetween(value, min, max) {
     return typeof value === 'number' && value >= min && value <= max;
 }
 
-function isGenreEnum(value) {
+function isValidGenre(value) {
     return Object.values(Genre).includes(value);
 }
 
-function isPlatformEnum(value) {
+function isValidPlatform(value) {
     return Object.values(Platform).includes(value);
 }
 
@@ -25,7 +25,7 @@ function isValidISOCountryCode(value) {
 module.exports = {
     isNonNegativeNumber, 
     isNumberBetween, 
-    isGenreEnum, 
-    isPlatformEnum, 
+    isValidGenre, 
+    isValidPlatform, 
     isValidISOCountryCode
 };
