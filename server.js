@@ -3,6 +3,8 @@ require("dotenv").config();
 const path = require("path");
 const express = require("express");
 
+const dealManager = require("./managers/dealManager");
+
 const app = express();
 const PORT = process.env.PORT || 8000;
 
@@ -22,8 +24,7 @@ app.set("views", path.join(__dirname, "views"));
 app.use("/css", express.static(path.join(__dirname, "public", "css")));
 app.use("/js", express.static(path.join(__dirname, "public", "js")));
 
-const dealManager = require("./managers/dealManager");
-dealManager.scanDeals();
+dealManager.scanDealsPeriodicallyHours(24);
 
 // Homepage.
 app.get("/", (req, res) => {

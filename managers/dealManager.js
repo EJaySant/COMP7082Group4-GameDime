@@ -10,7 +10,6 @@ const getCheapSharkDealRedirectUrl = dealID =>
 // CheapShark API returns a maximum of 60 deals per page
 const CHEAP_SHARK_PAGE_SIZE = 60;
 
-
 async function scanDeals() {
     await storefrontManager.scanStorefronts();
     
@@ -71,6 +70,22 @@ async function scanDeals() {
             await dealRepository.insert(dealWithTitle);
         }
     }
+}
+
+async function scanDealsPeriodicallyHours(hours) {
+    await scanDeals().then(() => {
+        console.log(`Deals scanned successfully at ${new Date().toISOString()}`);
+    }); 
+
+    setInterval(async () => {
+        try {
+            await scanDeals().then(() => {
+                console.log(`Deals scanned successfully at ${new Date().toISOString()}`);
+            });
+        } catch (error) {
+            console.error('Error scanning deals:', error);
+        }
+    }, hours * 60 * 60 * 1000);
 }
 
 async function fetchCheapSharkDeals() {
@@ -170,6 +185,7 @@ async function getDealsByMinMaxPriceUSD(minPriceUSD, maxPriceUSD) {
 
 module.exports = {
     scanDeals,
+    scanDealsPeriodicallyHours,
     insertDeal,
     updateDeal,
     deleteDeal,
