@@ -1,4 +1,5 @@
 const gameManager = require('../managers/gameManager');
+const dealManager = require('../managers/dealManager');
 
 async function getGames(req, res) {
     try {
@@ -96,17 +97,18 @@ async function getGames(req, res) {
 }
 
 async function getGameById(req, res) {
-    const gameId = req.params.id;
+    const gameID = req.params.id;
     try {
-        const game = await gameManager.getGameById(gameId);
-        if (game) {
-            res.status(200).json(game);
-        } else {
-            res.status(404).json({ error: 'Game not found' });
+        const game = await gameManager.getGameById(gameID);
+        if (!game) {
+            return res.status(404).send('Game not found');
         }
+
+        const deals = await dealManager.getDealsForGame(gameID);
+        res.render("gameDeals", { game, deals });
     } catch (error) {
-        console.error('Error fetching game by ID:', error);
-        res.status(500).json({ error: 'Internal Server Error' });
+        console.error('Error fetching game deals:', error);
+        res.status(500).send('Unable to load game deals');
     }
 }
 

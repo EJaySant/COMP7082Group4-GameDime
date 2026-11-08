@@ -1,38 +1,35 @@
 <%- include("templates/header", {
-    styles: ["/css/gameDeals.css"],
-    scripts: ["/js/gameDeals.js"]
+    styles: ["/css/gameDeals.css"]
 }) %>
 
 <main class="page-container deals-page">
     <section class="game-overview section" aria-labelledby="game-title">
         <div class="game-cover">
             <img
-                src="https://images.igdb.com/igdb/image/upload/t_cover_big/co5s5x.jpg"
-                alt="Hades II game cover"
+                src="<%= game.coverURL || '/css/placeholder.jpg' %>"
+                alt="<%= game.title %> game cover"
             >
         </div>
 
         <div class="game-summary">
             <p class="eyebrow">GAME DETAILS</p>
-            <h1 id="game-title">Hades II</h1>
+            <h1 id="game-title"><%= game.title || 'Untitled game' %></h1>
             <dl class="game-facts">
                 <div>
                     <dt>Developer</dt>
-                    <dd>Supergiant Games</dd>
+                    <dd><%= game.developer %></dd>
                 </div>
                 <div>
                     <dt>Company country</dt>
-                    <dd>United States</dd>
+                    <dd><%= game.isoCountryCodes[0] || 'Unknown' %></dd>
                 </div>
                 <div>
                     <dt>Released</dt>
-                    <dd>Early Access · 2024</dd>
+                    <dd>Available now</dd>
                 </div>
             </dl>
             <p class="game-description">
-                Battle beyond the Underworld using dark sorcery to take on the
-                sinister Titan of Time in this sequel to the award-winning
-                rogue-like dungeon crawler.
+                <%= game.description || 'No description available.' %>
             </p>
         </div>
     </section>
@@ -44,14 +41,21 @@
                 <h2 id="deals-title">Storefront comparison</h2>
             </div>
             <p class="deal-count" id="deal-count" aria-live="polite">
-                3 storefronts shown
+                <%= deals.length %> storefront<%= deals.length === 1 ? '' : 's' %> shown
             </p>
         </div>
 
-        <div class="deals-grid" id="deals-grid" aria-live="polite"></div>
-        <p class="deals-empty" id="deals-empty" hidden>
-            Select at least one storefront to see its offer.
-        </p>
+        <% if (deals.length > 0) { %>
+            <div class="deals-grid" id="deals-grid" aria-live="polite">
+                <% deals.forEach(({ deal, storefront }) => { %>
+                    <%- include("templates/storefrontCard", { deal, storefront }) %>
+                <% }); %>
+            </div>
+        <% } else { %>
+            <p class="deals-empty" id="deals-empty">
+                No storefront offers are currently available.
+            </p>
+        <% } %>
     </section>
 </main>
 

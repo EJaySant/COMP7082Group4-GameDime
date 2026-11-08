@@ -1,0 +1,38 @@
+<% const storefrontName = storefront ? storefront.name : 'Unknown storefront'; %>
+<article class="deal-card">
+    <div class="storefront-heading">
+        <span class="storefront-logo <%= storefront ? storefront.slug : '' %>"
+            role="img" aria-label="<%= storefrontName %> logo"><%= storefront ? storefront.logo : '?' %></span>
+        <h3><%= storefrontName %></h3>
+    </div>
+    <div class="deal-price">
+        <strong><%= deal.discountedPriceUSD === 0
+            ? 'Free'
+            : deal.discountedPriceUSD == null
+                ? 'Price unavailable'
+                : `$${Number(deal.discountedPriceUSD).toFixed(2)} USD`
+        %></strong>
+        <% if (deal.hasDiscount) { %>
+            <span class="regular-price"><%= deal.regularPriceUSD == null
+                ? 'Regular price unavailable'
+                : `$${Number(deal.regularPriceUSD).toFixed(2)} USD`
+            %></span>
+        <% } %>
+    </div>
+    <dl class="deal-details">
+        <div>
+            <dt>Discount</dt>
+            <dd class="<%= deal.hasDiscount ? 'discount' : '' %>">
+                <%= deal.hasDiscount ? `${Number(deal.discountPercent).toFixed(0)}%` : 'No discount' %>
+            </dd>
+        </div>
+        <div>
+            <dt>Ends</dt>
+            <dd>Limited time</dd>
+        </div>
+    </dl>
+    <% if (deal.dealURL) { %>
+        <a class="deal-link" href="<%= deal.dealURL %>" target="_blank"
+            rel="noopener noreferrer">View on <%= storefrontName %></a>
+    <% } %>
+</article>

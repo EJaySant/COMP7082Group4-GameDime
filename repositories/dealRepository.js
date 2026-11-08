@@ -1,5 +1,6 @@
 const { database } = require("../databaseConnection");
 const { Deal } = require("../models/deal");
+const { ObjectId } = require("mongodb");
 
 const mongodbDatabase = process.env.MONGODB_DATABASE;
 
@@ -73,7 +74,8 @@ async function findById(dealId) {
 }
 
 async function findByGameId(gameId) {
-    const cursor = dealCollection.find({ gameID: gameId });
+    const id = ObjectId.isValid(gameId) ? new ObjectId(gameId) : gameId;
+    const cursor = dealCollection.find({ gameID: id });
     const results = await cursor.toArray();
     console.log(`Found ${results.length} storefront game(s) for game ID: ${gameId}`);
     return results.map(result => new Deal({

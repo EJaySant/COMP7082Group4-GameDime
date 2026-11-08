@@ -42,10 +42,7 @@ app.get("/login", (req, res) => {
     res.render("login");
 });
 
-app.get("/game-deals/:id", (req, res) => {
-    const gameID = req.params.id;
-    res.render("gameDeals", { gameID });
-});
+app.get("/game-deals/:id", gameController.getGameById);
 
 app.get("/wishlist", (req, res) => {
     res.render("wishlist");

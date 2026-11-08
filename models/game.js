@@ -35,6 +35,14 @@ class Game {
         this.cheapSharkGameID = cheapSharkGameID || null;
     }
 
+    get developer() {
+        return this.companies.length > 0 ? this.companies.join(', ') : 'Unknown';
+    }
+
+    get coverURL() {
+        return this.igdbCoverURL;
+    }
+
     get highestDiscountPercent() {
         return this._highestDiscountPercent;
     }

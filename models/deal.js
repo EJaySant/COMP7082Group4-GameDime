@@ -17,8 +17,8 @@ class Deal {
         this.id = id || null;
         this.storefrontID = storefrontID || null;
         this.gameID = gameID || null;
-        this.regularPriceUSD = regularPriceUSD || null;
-        this.discountedPriceUSD = discountedPriceUSD || null;
+        this.regularPriceUSD = regularPriceUSD ?? null;
+        this.discountedPriceUSD = discountedPriceUSD ?? null;
         this.discountPercent = discountPercent || 0;
         this.cheapSharkDealID = cheapSharkDealID || null;
         this.cheapSharkStorefrontID = cheapSharkStorefrontID || null;
@@ -34,6 +34,16 @@ class Deal {
             throw new Error(`Invalid discountPercent: ${newPercent}`);
         }
         this._discountPercent = newPercent;
+    }
+
+    get hasDiscount() {
+        return this.discountPercent > 0;
+    }
+
+    get dealURL() {
+        return this.cheapSharkDealID
+            ? `https://www.cheapshark.com/redirect?dealID=${this.cheapSharkDealID}`
+            : null;
     }
 }
 

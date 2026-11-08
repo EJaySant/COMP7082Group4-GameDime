@@ -167,6 +167,21 @@ async function getDealsByGameId(gameId) {
     return await dealRepository.findByGameId(gameId);
 }
 
+async function getDealsForGame(gameId) {
+    const [deals, storefronts] = await Promise.all([
+        getDealsByGameId(gameId),
+        storefrontManager.getAllStorefronts()
+    ]);
+    const storefrontsById = new Map(
+        storefronts.map(storefront => [String(storefront.id), storefront])
+    );
+
+    return deals.map(deal => ({
+        deal,
+        storefront: storefrontsById.get(String(deal.storefrontID)) || null
+    }));
+}
+
 async function getDealsByPage(pageNumber, pageSize) {
     return await dealRepository.findByPage(pageNumber, pageSize);
 }
@@ -241,6 +256,7 @@ module.exports = {
     deleteDealById,
     getDealById,
     getDealsByGameId,
+    getDealsForGame,
     getDealsByPage,
     getDiscoverDeals,
     getDealsByStorefrontId,

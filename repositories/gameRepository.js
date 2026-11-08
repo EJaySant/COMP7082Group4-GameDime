@@ -1,5 +1,6 @@
 const { database } = require("../databaseConnection");
 const { Game } = require("../models/game");
+const { ObjectId } = require("mongodb");
 
 const mongodbDatabase = process.env.MONGODB_DATABASE;
 
@@ -58,7 +59,8 @@ async function removeById(gameId) {
 }
 
 async function findById(gameId) {
-    const result = await gameCollection.findOne({ _id: gameId });
+    const id = ObjectId.isValid(gameId) ? new ObjectId(gameId) : gameId;
+    const result = await gameCollection.findOne({ _id: id });
     if (result) {
         console.log(`Game found with ID: ${gameId}`);
         return new Game({
