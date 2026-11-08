@@ -17,17 +17,29 @@ class Storefront {
         this.cheapSharkStorefrontID = cheapSharkStorefrontID || null;
     }
 
-    set platform(newPlatform) {
-        if (!initializationErrorHandler.isPlatformEnum(newPlatform)) {
-            throw new Error(`Invalid platform: ${newPlatform}`);
+    get platforms() {
+        return this._platforms;
+    }
+
+    set platforms(newPlatforms) {
+        newPlatforms = Array.isArray(newPlatforms) ? newPlatforms : [newPlatforms];
+        newPlatforms = newPlatforms.map(platform => platform.toLowerCase());
+        for (const platform of newPlatforms) {
+            if (!initializationErrorHandler.isValidPlatform(platform)) {
+                throw new Error(`Invalid platform: ${platform}`);
+            }
         }
-        this._platform = newPlatform;
+        this._platforms = newPlatforms;
+    }
+
+    get isoCountryCode() {
+        return this._isoCountryCode;
     }
     
     set isoCountryCode(newCode) {
-        if (!initializationErrorHandler.isValidISOCountryCode(newCode)) {
-            throw new Error(`Invalid isoCountryCode: ${newCode}`);
-        }
+        // if (!initializationErrorHandler.isValidISOCountryCode(newCode)) {
+        //     throw new Error(`Invalid isoCountryCode: ${newCode}`);
+        // }
         this._isoCountryCode = newCode;
     }
 }
