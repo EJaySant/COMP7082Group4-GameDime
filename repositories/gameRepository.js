@@ -6,14 +6,38 @@ const mongodbDatabase = process.env.MONGODB_DATABASE;
 const gameCollection = database.db(mongodbDatabase).collection("Game");
 
 async function insert(game) {
-    const result = await gameCollection.insertOne(game);
+    const gameDocument = {
+        title: game.title,
+        genres: game.genres,
+        lowestRegularPriceUSD: game.lowestRegularPriceUSD,
+        lrpStorefrontID: game.lrpStorefrontID,
+        highestDiscountPercent: game.highestDiscountPercent,
+        hdpStorefrontID: game.hdpStorefrontID,
+        platforms: game.platforms,
+        isoCountryCode: game.isoCountryCode,
+        rawgGameID: game.rawgGameID,
+        cheapSharkGameID: game.cheapSharkGameID
+    };
+    const result = await gameCollection.insertOne(gameDocument);
     game.id = result.insertedId;
     console.log(`Inserted game with ID: ${game.id}`);
     return game;
 }
 
 async function update(game) {
-    const result = await gameCollection.updateOne({ _id: game.id }, { $set: game });
+    const gameDocument = {
+        title: game.title,
+        genres: game.genres,
+        lowestRegularPriceUSD: game.lowestRegularPriceUSD,
+        lrpStorefrontID: game.lrpStorefrontID,
+        highestDiscountPercent: game.highestDiscountPercent,
+        hdpStorefrontID: game.hdpStorefrontID,
+        platforms: game.platforms,
+        isoCountryCode: game.isoCountryCode,
+        rawgGameID: game.rawgGameID,
+        cheapSharkGameID: game.cheapSharkGameID
+    };
+    const result = await gameCollection.updateOne({ _id: game.id }, { $set: gameDocument });
     console.log(`Updated ${result.modifiedCount} document(s)`);
 };
 

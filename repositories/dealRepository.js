@@ -6,14 +6,32 @@ const mongodbDatabase = process.env.MONGODB_DATABASE;
 const dealCollection = database.db(mongodbDatabase).collection("Deal");
 
 async function insert(deal) {
-    const result = await dealCollection.insertOne(deal);
+    const dealDocument = {
+        storefrontID: deal.storefrontID,
+        gameID: deal.gameID,
+        regularPriceUSD: deal.regularPriceUSD,
+        discountedPriceUSD: deal.discountedPriceUSD,
+        discountPercent: deal.discountPercent,
+        cheapSharkDealID: deal.cheapSharkDealID,
+        cheapSharkStorefrontID: deal.cheapSharkStorefrontID
+    };
+    const result = await dealCollection.insertOne(dealDocument);
     deal.id = result.insertedId;
     console.log(`Inserted storefront game with ID: ${deal.id}`);
     return deal;
 }
 
 async function update(deal) {
-    const result = await dealCollection.updateOne({ _id: deal.id }, { $set: deal });
+    const dealDocument = {
+        storefrontID: deal.storefrontID,
+        gameID: deal.gameID,
+        regularPriceUSD: deal.regularPriceUSD,
+        discountedPriceUSD: deal.discountedPriceUSD,
+        discountPercent: deal.discountPercent,
+        cheapSharkDealID: deal.cheapSharkDealID,
+        cheapSharkStorefrontID: deal.cheapSharkStorefrontID
+    };
+    const result = await dealCollection.updateOne({ _id: deal.id }, { $set: dealDocument });
     console.log(`Updated ${result.modifiedCount} document(s)`);
 }
 

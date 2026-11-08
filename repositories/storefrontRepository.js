@@ -7,14 +7,26 @@ const storefrontCollection = database.db(mongodbDatabase).collection("Storefront
 const storefrontGameCollection = database.db(mongodbDatabase).collection("StorefrontGame");
 
 async function insert(storefront) {
-    const result = await storefrontCollection.insertOne(storefront);
+    const storefrontDocument = {
+        name: storefront.name,
+        platforms: storefront.platforms,
+        isoCountryCode: storefront.isoCountryCode,
+        cheapSharkStorefrontID: storefront.cheapSharkStorefrontID
+    };
+    const result = await storefrontCollection.insertOne(storefrontDocument);
     storefront.id = result.insertedId;
     console.log(`Inserted storefront with ID: ${storefront.id}`);
     return storefront;
 }
 
 async function update(storefront) {
-    const result = await storefrontCollection.updateOne({ _id: storefront.id }, { $set: storefront });
+    const storefrontDocument = {
+        name: storefront.name,
+        platforms: storefront.platforms,
+        isoCountryCode: storefront.isoCountryCode,
+        cheapSharkStorefrontID: storefront.cheapSharkStorefrontID
+    };
+    const result = await storefrontCollection.updateOne({ _id: storefront.id }, { $set: storefrontDocument });
     console.log(`Updated ${result.modifiedCount} document(s)`);
 }
 
