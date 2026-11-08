@@ -293,7 +293,6 @@ function fetchCheapSharkRequest(url, options) {
             if (response.status !== 429 || retryCount === CHEAP_SHARK_MAX_RETRIES) {
                 return response;
             }
-            console.log(response);
             const retryDelay = Number(response.headers.get('retry-after')) * 1000;
 
             console.warn(
