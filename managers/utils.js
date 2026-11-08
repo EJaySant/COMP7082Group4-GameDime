@@ -47,7 +47,6 @@ async function getIGDBAccessToken() {
     }
 }
 
-
 function fetchIGDBRequest(url, options) {
     const request = igdbRequestQueue.then(async () => {
         const waitTime = Math.max(

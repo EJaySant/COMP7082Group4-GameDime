@@ -30,14 +30,26 @@ async function fetchIGDBGamesByTitleSearch(title) {
         games.push(...data);
 
         const mappedGames = await Promise.all(games.map(async gameData => {
-            const countryCodes = await utils.fetchIGDBCountryCode(
-                gameData.involved_companies || []
-            );
+            let genres = [];
+            let platforms = [];
+            let countryCodes = [];
+
+            if (gameData.genres && gameData.genres.length > 0) {
+                genres = await utils.fetchIGDBGenres(gameData.genres);
+            }
+
+            if (gameData.platforms && gameData.platforms.length > 0) {
+                platforms = await utils.fetchIGDBPlatforms(gameData.platforms);
+            }
+            
+            if (gameData.involved_companies && gameData.involved_companies.length > 0) {
+                countryCodes = await utils.fetchIGDBCountryCode(gameData.involved_companies);
+            }
 
             return new Game({
                 title: gameData.name,
-                genres: await utils.fetchIGDBGenres(gameData.genres || []),
-                platforms: await utils.fetchIGDBPlatforms(gameData.platforms || []),
+                genres: genres,
+                platforms: platforms,
                 isoCountryCode: countryCodes[0] || null,
                 igdbGameID: gameData.id || null
             });

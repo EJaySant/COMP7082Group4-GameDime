@@ -77,6 +77,7 @@ async function fetchCheapSharkDeals() {
     const dealsWithTitle = [];
     try {
         let pageNumber = 0;
+
         while (true) {
             const response = await utils.fetchCheapSharkRequest(
                 `${cheapSharkBaseUrl}deals?pageNumber=${pageNumber}&pageSize=${CHEAP_SHARK_PAGE_SIZE}`,
@@ -89,10 +90,9 @@ async function fetchCheapSharkDeals() {
             if (!response.ok) {
                 throw new Error(`Failed to fetch deals from CheapShark API: ${response.statusText}`);
             }
+
             const data = await response.json();
-            const totalPageCount = Number(
-                response.headers.get('X-Total-Page-Count')
-            );
+
             dealsWithTitle.push(...data.map(dealData => ({
                 title: dealData.title,
                 regularPriceUSD: parseFloat(dealData.normalPrice),
@@ -102,17 +102,24 @@ async function fetchCheapSharkDeals() {
                 cheapSharkDealID: dealData.dealID,
                 cheapSharkStorefrontID: dealData.storeID
             })));
+
+            const totalPageCount = Number(
+                response.headers.get('X-Total-Page-Count')
+            );
+
             if (
                 Number.isFinite(totalPageCount) &&
                 pageNumber + 1 >= totalPageCount
             ) {
                 break;
             }
+
             if (data.length < CHEAP_SHARK_PAGE_SIZE) {
                 break;
             }
             pageNumber += 1;
         }
+        
         return dealsWithTitle;
     } catch (error) {
         console.error('Error fetching deals from CheapShark:', error);
