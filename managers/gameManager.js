@@ -1,133 +1,53 @@
 require('dotenv').config();
-const tokenUtils = require('./tokenUtils');
+const utils = require('./utils');
 const gameRepository = require('../repositories/gameRepository');
-const { Genre } = require('../models/genreEnum');
-const { Platform } = require('../models/platformEnum');
+const { Game } = require('../models/game');
 
-function mapNameToEnumValue(name, enumObject) {
-    const normalize = value => value.toLowerCase()
-        .replace(/&/g, 'and')
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '');
-    const normalizedName = normalize(name);
-    const withoutParenthetical = normalize(name.replace(/\(.*\)/g, ''));
-    const parentheticalValue = name.match(/\(([^)]+)\)/);
-    const parentheticalName = parentheticalValue ? normalize(parentheticalValue[1]) : '';
 
-    return Object.values(enumObject).find(value =>
-        [normalizedName, withoutParenthetical, parentheticalName].some(candidate =>
-            candidate === value || candidate.startsWith(`${value}-`)
-        )
-    );
-}
-
-async function scanGames() {
-    const games = await fetchIGDBGames();
-    if (games == null) {
-        throw new Error("Could not retrieve games from IGDB API");
-    }
-
-    for (const game of games) {
-        await gameRespository.findByTitle(game.title).then(async existingGame => {
-            if (!existingGame) {
-                await gameRepository.insert(game);
-            }
-        });
-    }
-}
-
-async function fetchIGDBGames() {
-    const accessToken = await tokenUtils.getIGDBAccessToken();
+async function fetchIGDBGamesByTitleSearch(title) {
+    const accessToken = await utils.getIGDBAccessToken();
     if (!accessToken) {
         throw new Error("Could not retrieve IGDB access token");
     }
 
     try {
-        const response = await fetch('https://api.igdb.com/v4/games', {
+        const games = [];
+
+        const response = await utils.fetchIGDBRequest('https://api.igdb.com/v4/games', {
             method: 'POST',
             headers: {
                 'Client-ID': process.env.IGDB_CLIENT_ID,
                 'Authorization': `Bearer ${accessToken}`,
-                'Content-Type': 'application/json'
+                'Accept': 'application/json'
             },
-            body: 'fields genres name platforms slug;'
+            body: `fields genres,name,platforms,slug,involved_companies; search "${title}";`
         });
         if (!response.ok) {
             throw new Error(`Failed to fetch games from IGDB API: ${response.statusText}`);
         }
 
         const data = await response.json();
-        return await Promise.all(data.map(async gameData => ({
-            title: gameData.name,
-            genres: await fetchIGDBGenres(gameData.genres || []),
-            platform: await fetchIGDBPlatforms(gameData.platforms || [])
-        })));
+        games.push(...data);
+
+        const mappedGames = await Promise.all(games.map(async gameData => {
+            const countryCodes = await utils.fetchIGDBCountryCode(
+                gameData.involved_companies || []
+            );
+
+            return new Game({
+                title: gameData.name,
+                genres: await utils.fetchIGDBGenres(gameData.genres || []),
+                platforms: await utils.fetchIGDBPlatforms(gameData.platforms || []),
+                isoCountryCode: countryCodes[0] || null
+            });
+        }));
+
+        return mappedGames;
     } catch (error) {
         console.error('Error fetching games from IGDB:', error);
         return null;
     }
 }
-
-async function fetchIGDBGenres(genreIDs) {
-    const accessToken = await tokenUtils.getIGDBAccessToken();
-    if (!accessToken) {
-        throw new Error("Could not retrieve IGDB access token");
-    }
-
-    try {
-        const response = await fetch('https://api.igdb.com/v4/genres', {
-            method: 'POST',
-            headers: {
-                'Client-ID': process.env.IGDB_CLIENT_ID,
-                'Authorization': `Bearer ${accessToken}`,
-                'Content-Type': 'application/json'
-            },
-            body: `fields name; where id = (${genreIDs.join(',')});`
-        });
-        if (!response.ok) {
-            throw new Error(`Failed to fetch genres from IGDB API: ${response.statusText}`);
-        }
-
-        const data = await response.json();
-        return data
-            .map(genre => mapNameToEnumValue(genre.name, Genre))
-            .filter(Boolean);
-    } catch (error) {
-        console.error('Error fetching genres from IGDB:', error);
-        return [];
-    }
-}
-
-async function fetchIGDBPlatforms(platformIDs) {
-    const accessToken = await tokenUtils.getIGDBAccessToken();
-    if (!accessToken) {
-        throw new Error("Could not retrieve IGDB access token");
-    }
-
-    try {
-        const response = await fetch('https://api.igdb.com/v4/platforms', {
-            method: 'POST',
-            headers: {
-                'Client-ID': process.env.IGDB_CLIENT_ID,
-                'Authorization': `Bearer ${accessToken}`,
-                'Content-Type': 'application/json'
-            },
-            body: `fields name; where id = (${platformIDs.join(',')});`
-        });
-        if (!response.ok) {
-            throw new Error(`Failed to fetch platforms from IGDB API: ${response.statusText}`);
-        }
-
-        const data = await response.json();
-        return data
-            .map(platform => mapNameToEnumValue(platform.name, Platform))
-            .filter(Boolean);
-    } catch (error) {
-        console.error('Error fetching platforms from IGDB:', error);
-        return [];
-    }
-}
-
 
 // Unused due to RAWG API being down.
 // async function fetchRAWGGames() {
@@ -158,16 +78,24 @@ async function fetchIGDBPlatforms(platformIDs) {
 //     }
 // }
 
-function updateGame(game) {
-    gameRepository.update(game);
+async function updateGame(game) {
+    return await gameRepository.update(game);
 }
 
-function deleteGame(game) {
-    gameRepository.remove(game);
+async function insertGame(game) {
+    return await gameRepository.insert(game);
+}
+
+async function deleteGame(game) {
+    await gameRepository.remove(game);
 }
 
 async function getGames(page, pageSize) {
     return await gameRepository.findByPage(page, pageSize);
+}
+
+async function getGameById(id) {
+    return await gameRepository.findById(id);
 }
 
 async function getGamesByTitle(title) {
@@ -187,10 +115,12 @@ async function getGamesByIsoCountryCode(isoCountryCode) {
 }
 
 module.exports = {
-    scanGames,
+    fetchIGDBGamesByTitleSearch,
+    insertGame,
     updateGame,
     deleteGame,
     getGames,
+    getGameById,
     getGamesByTitle,
     getGamesByGenre,
     getGamesByPlatform,

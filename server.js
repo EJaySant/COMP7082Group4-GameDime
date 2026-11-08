@@ -22,6 +22,8 @@ app.set("views", path.join(__dirname, "views"));
 app.use("/css", express.static(path.join(__dirname, "public", "css")));
 app.use("/js", express.static(path.join(__dirname, "public", "js")));
 
+const dealManager = require("./managers/dealManager");
+dealManager.scanDeals();
 
 // Homepage.
 app.get("/", (req, res) => {

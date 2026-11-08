@@ -1,4 +1,5 @@
 const storefrontRepository = require('../repositories/storefrontRepository');
+const utils = require('./utils');
 const { Storefront } = require('../models/storefront');
 
 async function scanStorefronts() {
@@ -19,11 +20,10 @@ async function scanStorefronts() {
 async function fetchCheapSharkStorefronts() {
     const cheapSharkBaseUrl = `https://www.cheapshark.com/api/1.0/`;
     try {
-        const response = await fetch(`${cheapSharkBaseUrl}stores`, {
+        const response = await utils.fetchCheapSharkRequest(`${cheapSharkBaseUrl}stores`, {
             headers: {
-                'User-Agent': 'GameDime/1.0 Student project to aggregate game deals from multiple storefronts and regions.'
-            },
-            signal: AbortSignal.timeout(10000)
+                'User-Agent': 'GameDime/1.0 Student Project to aggregate game deals from multiple storefronts and regions.'
+            }
         });
         if (!response.ok) {
             throw new Error(`Failed to fetch storefronts from CheapShark API: ${response.statusText}`);

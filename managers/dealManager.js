@@ -1,14 +1,123 @@
 const dealRepository = require('../repositories/dealRepository');
 const gameManager = require('./gameManager');
 const storefrontManager = require('./storefrontManager');
+const utils = require('./utils');
 
 const cheapSharkBaseUrl = `https://www.cheapshark.com/api/1.0/`;
 const getCheapSharkDealRedirectUrl = dealID =>
     `https://www.cheapshark.com/redirect?dealID=${dealID}`;
 
+// CheapShark API returns a maximum of 60 deals per page
+const CHEAP_SHARK_PAGE_SIZE = 60;
+
 
 async function scanDeals() {
+    await storefrontManager.scanStorefronts();
     
+    const dealsWithTitle = await fetchCheapSharkDeals();
+    if (dealsWithTitle == null) {
+        throw new Error("Could not retrieve deals from CheapShark API");
+    }
+
+    const storefronts = await storefrontManager.getAllStorefronts();
+
+    for (const dealWithTitle of dealsWithTitle) {
+        const games = await gameManager.fetchIGDBGamesByTitleSearch(dealWithTitle.title);
+        if (!games || games.length === 0) {
+            console.log(`Game not found for deal: ${dealWithTitle.title}`);
+            continue;
+        }
+
+        let game = games[0];
+        const storefront = storefronts.find(s => s.cheapSharkStorefrontID === dealWithTitle.cheapSharkStorefrontID);
+        if (!storefront) {
+            console.warn(`Storefront not found for deal: ${dealWithTitle.title}`);
+            continue;
+        }
+
+        const existingGames = await gameManager.getGamesByTitle(game.title);
+        if (existingGames.length === 0) {
+            await gameManager.insertGame(game);
+        } else {
+            game = existingGames[0];
+        }
+
+        if (game.lowestRegularPriceUSD === null || game.lowestRegularPriceUSD > parseFloat(dealWithTitle.regularPriceUSD)) {
+            game.lowestRegularPriceUSD = parseFloat(dealWithTitle.regularPriceUSD);
+            game.lrpStorefrontID = storefront.id;
+        }
+
+        if (game.highestDiscountPercent === null || game.highestDiscountPercent < parseFloat(dealWithTitle.discountPercent)) {
+            game.highestDiscountPercent = parseFloat(dealWithTitle.discountPercent);
+            game.hdpStorefrontID = storefront.id;
+        }
+
+        game.cheapSharkGameID = dealWithTitle.cheapSharkGameID;
+
+        await gameManager.updateGame(game);
+
+        dealWithTitle.storefrontID = storefront.id;
+        dealWithTitle.gameID = game.id;
+
+        const existingDeals = await dealRepository.findByGameId(dealWithTitle.gameID);
+        const existingDeal = existingDeals.find(
+            existing => existing.storefrontID === dealWithTitle.storefrontID
+        );
+
+        if (existingDeal) {
+            dealWithTitle.id = existingDeal.id;
+            await dealRepository.update(dealWithTitle);
+        } else {
+            await dealRepository.insert(dealWithTitle);
+        }
+    }
+}
+
+async function fetchCheapSharkDeals() {
+    const dealsWithTitle = [];
+    try {
+        let pageNumber = 0;
+        while (true) {
+            const response = await utils.fetchCheapSharkRequest(
+                `${cheapSharkBaseUrl}deals?pageNumber=${pageNumber}&pageSize=${CHEAP_SHARK_PAGE_SIZE}`,
+                {
+                    headers: {
+                        'User-Agent': 'GameDime/1.0 Student Project to aggregate game deals from multiple storefronts and regions.',
+                    }
+                }
+            );
+            if (!response.ok) {
+                throw new Error(`Failed to fetch deals from CheapShark API: ${response.statusText}`);
+            }
+            const data = await response.json();
+            const totalPageCount = Number(
+                response.headers.get('X-Total-Page-Count')
+            );
+            dealsWithTitle.push(...data.map(dealData => ({
+                title: dealData.title,
+                regularPriceUSD: parseFloat(dealData.normalPrice),
+                discountedPriceUSD: parseFloat(dealData.salePrice),
+                discountPercent: parseFloat(dealData.savings),
+                cheapSharkGameID: dealData.gameID,
+                cheapSharkDealID: dealData.dealID,
+                cheapSharkStorefrontID: dealData.storeID
+            })));
+            if (
+                Number.isFinite(totalPageCount) &&
+                pageNumber + 1 >= totalPageCount
+            ) {
+                break;
+            }
+            if (data.length < CHEAP_SHARK_PAGE_SIZE) {
+                break;
+            }
+            pageNumber += 1;
+        }
+        return dealsWithTitle;
+    } catch (error) {
+        console.error('Error fetching deals from CheapShark:', error);
+        return null;
+    }
 }
 
 async function insertDeal(deal) {
@@ -48,7 +157,7 @@ async function getDealsByStorefrontId(storefrontId) {
 }
 
 async function getDealsByMinMaxPriceUSD(minPriceUSD, maxPriceUSD) {
-    return await dealRepository.findByMinMaxPriceUSD(minPriceUSD, maxPriceUSD);
+    return await dealRepository.findByMinMaxDiscountedPriceUSD(minPriceUSD, maxPriceUSD);
 }
 
 module.exports = {
