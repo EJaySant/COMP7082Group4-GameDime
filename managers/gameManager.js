@@ -38,7 +38,8 @@ async function fetchIGDBGamesByTitleSearch(title) {
                 title: gameData.name,
                 genres: await utils.fetchIGDBGenres(gameData.genres || []),
                 platforms: await utils.fetchIGDBPlatforms(gameData.platforms || []),
-                isoCountryCode: countryCodes[0] || null
+                isoCountryCode: countryCodes[0] || null,
+                igdbGameID: gameData.id || null
             });
         }));
 

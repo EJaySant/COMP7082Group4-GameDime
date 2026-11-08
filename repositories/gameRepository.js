@@ -15,7 +15,7 @@ async function insert(game) {
         hdpStorefrontID: game.hdpStorefrontID,
         platforms: game.platforms,
         isoCountryCode: game.isoCountryCode,
-        rawgGameID: game.rawgGameID,
+        igdbGameID: game.igdbGameID,
         cheapSharkGameID: game.cheapSharkGameID
     };
     const result = await gameCollection.insertOne(gameDocument);
@@ -34,7 +34,7 @@ async function update(game) {
         hdpStorefrontID: game.hdpStorefrontID,
         platforms: game.platforms,
         isoCountryCode: game.isoCountryCode,
-        rawgGameID: game.rawgGameID,
+        igdbGameID: game.igdbGameID,
         cheapSharkGameID: game.cheapSharkGameID
     };
     const result = await gameCollection.updateOne({ _id: game.id }, { $set: gameDocument });

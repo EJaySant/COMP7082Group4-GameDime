@@ -12,7 +12,7 @@ class Game {
             hdpStorefrontID, 
             platforms, 
             isoCountryCode, 
-            rawgGameID,
+            igdbGameID,
             cheapSharkGameID
         } = {}
     ) {
@@ -25,7 +25,7 @@ class Game {
         this.hdpStorefrontID = hdpStorefrontID || null;
         this.platforms = platforms || [];
         this.isoCountryCode = isoCountryCode || null;
-        this.rawgGameID = rawgGameID || null;
+        this.igdbGameID = igdbGameID || null;
         this.cheapSharkGameID = cheapSharkGameID || null;
     }
 
