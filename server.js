@@ -33,6 +33,11 @@ app.use(session({
     saveUninitialized: false
 }));
 
+app.use((req, res, next) => {
+    res.locals.username = req.session ? req.session.username : null;
+    next();
+});
+
 // Mount user routes (login / register)
 app.use("/", userRoutes);
 
