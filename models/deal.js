@@ -1,5 +1,3 @@
-const initializationErrorHandler = require('./initializationErrorHandler');
-
 class Deal {
     constructor(
         {
@@ -23,17 +21,6 @@ class Deal {
         this.cheapSharkDealID = cheapSharkDealID || null;
         this.cheapSharkStorefrontID = cheapSharkStorefrontID || null;
         this.cheapSharkThumbnailURL = cheapSharkThumbnailURL || null;
-    }
-
-    get discountPercent() {
-        return this._discountPercent;
-    }
-
-    set discountPercent(newPercent) {
-        if (!initializationErrorHandler.isNumberBetween(newPercent, 0, 100)) {
-            throw new Error(`Invalid discountPercent: ${newPercent}`);
-        }
-        this._discountPercent = newPercent;
     }
 
     get hasDiscount() {

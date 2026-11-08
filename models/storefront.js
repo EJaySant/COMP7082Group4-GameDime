@@ -1,5 +1,3 @@
-const initializationErrorHandler = require('./initializationErrorHandler');
-
 class Storefront {
     constructor(
         {

@@ -1,5 +1,3 @@
-const initializationErrorHandler = require('./initializationErrorHandler');
-
 class Game {
     constructor(
         {
@@ -14,6 +12,7 @@ class Game {
             companies,
             platforms, 
             isoCountryCodes, 
+            releaseDateUnixTimestamp,
             igdbGameID,
             igdbCoverURL,
             cheapSharkGameID,
@@ -30,6 +29,7 @@ class Game {
         this.companies = companies || [];
         this.platforms = platforms || [];
         this.isoCountryCodes = isoCountryCodes || [];
+        this.releaseDateUnixTimestamp = releaseDateUnixTimestamp || null;
         this.igdbGameID = igdbGameID || null;
         this.igdbCoverURL = igdbCoverURL || null;
         this.cheapSharkGameID = cheapSharkGameID || null;
@@ -42,46 +42,9 @@ class Game {
     get coverURL() {
         return this.igdbCoverURL;
     }
-
-    get highestDiscountPercent() {
-        return this._highestDiscountPercent;
-    }
-
-    set highestDiscountPercent(newPercent) {
-        if (!initializationErrorHandler.isNumberBetween(newPercent, 0, 100)) {
-            throw new Error(`Invalid highestDiscountPercent: ${newPercent}`);
-        }
-        this._highestDiscountPercent = newPercent;
-    }
-
-    get genres() {
-        return this._genres;
-    }
-
-    set genres(newGenres) {
-        newGenres = Array.isArray(newGenres) ? newGenres : [newGenres];
-        newGenres = newGenres.map(genre => genre.toLowerCase());
-        for (const genre of newGenres) {
-            if (!initializationErrorHandler.isValidGenre(genre)) {
-                throw new Error(`Invalid genre: ${genre}`);
-            }
-        }
-        this._genres = newGenres;
-    }
-
-    get platforms() {
-        return this._platforms;
-    }
-
-    set platforms(newPlatforms) {
-        newPlatforms = Array.isArray(newPlatforms) ? newPlatforms : [newPlatforms];
-        newPlatforms = newPlatforms.map(platform => platform.toLowerCase());
-        for (const platform of newPlatforms) {
-            if (!initializationErrorHandler.isValidPlatform(platform)) {
-                throw new Error(`Invalid platform: ${platform}`);
-            }
-        }
-        this._platforms = newPlatforms;
+    
+    get releaseDate() {
+        return this.releaseDateUnixTimestamp ? new Date(this.releaseDateUnixTimestamp * 1000) : null;
     }
 }
 
