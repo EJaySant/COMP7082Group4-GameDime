@@ -9,8 +9,6 @@ const storefrontGameCollection = database.db(mongodbDatabase).collection("Storef
 async function insert(storefront) {
     const storefrontDocument = {
         name: storefront.name,
-        platforms: storefront.platforms,
-        isoCountryCode: storefront.isoCountryCode,
         cheapSharkStorefrontID: storefront.cheapSharkStorefrontID
     };
     const result = await storefrontCollection.insertOne(storefrontDocument);
@@ -22,8 +20,6 @@ async function insert(storefront) {
 async function update(storefront) {
     const storefrontDocument = {
         name: storefront.name,
-        platforms: storefront.platforms,
-        isoCountryCode: storefront.isoCountryCode,
         cheapSharkStorefrontID: storefront.cheapSharkStorefrontID
     };
     const result = await storefrontCollection.updateOne({ _id: storefront.id }, { $set: storefrontDocument });
