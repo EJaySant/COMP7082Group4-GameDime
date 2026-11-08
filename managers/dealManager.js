@@ -100,7 +100,8 @@ async function fetchCheapSharkDeals() {
                 discountPercent: parseFloat(dealData.savings),
                 cheapSharkGameID: dealData.gameID,
                 cheapSharkDealID: dealData.dealID,
-                cheapSharkStorefrontID: dealData.storeID
+                cheapSharkStorefrontID: dealData.storeID,
+                cheapSharkThumbnailURL: dealData.thumb
             })));
 
             const totalPageCount = Number(

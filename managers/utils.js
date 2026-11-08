@@ -144,7 +144,11 @@ async function fetchIGDBCountryCode(involvedCompanyIDs) {
         if (!response.ok) {
             throw new Error(`Failed to fetch country codes from IGDB API: ${response.statusText}`);
         }
+
         const companyIDData = await response.json();
+        if (companyIDData.length === 0) {
+            return [];
+        }
         const companyIDs = companyIDData.map(company => company.company);
 
         const companyResponse = await fetchIGDBRequest('https://api.igdb.com/v4/companies', {
@@ -167,6 +171,82 @@ async function fetchIGDBCountryCode(involvedCompanyIDs) {
     } catch (error) {
         console.error('Error fetching country codes from IGDB:', error);
         return [];
+    }
+}
+
+async function fetchIGDBCompanies(involvedCompanyIDs) {
+    const accessToken = await getIGDBAccessToken();
+    if (!accessToken) {
+        throw new Error("Could not retrieve IGDB access token");
+    }
+    try {
+        const response = await fetchIGDBRequest('https://api.igdb.com/v4/involved_companies', {
+            method: 'POST',
+            headers: {
+                'Client-ID': process.env.IGDB_CLIENT_ID,
+                'Authorization': `Bearer ${accessToken}`,
+                'Accept': 'application/json'
+            },
+            body: `fields company; where id = (${involvedCompanyIDs.join(',')}) & developer = true;`
+        });
+
+        if (!response.ok) {
+            throw new Error(`Failed to fetch companies from IGDB API: ${response.statusText}`);
+        }
+
+        const companyIDData = await response.json();
+        if (companyIDData.length === 0) {
+            return [];
+        }
+        const companyIDs = companyIDData.map(company => company.company);
+
+        const companyResponse = await fetchIGDBRequest('https://api.igdb.com/v4/companies', {
+            method: 'POST',
+            headers: {
+                'Client-ID': process.env.IGDB_CLIENT_ID,
+                'Authorization': `Bearer ${accessToken}`,
+                'Accept': 'application/json'
+            },
+            body: `fields name; where id = (${companyIDs.join(',')});`
+        });
+
+        if (!companyResponse.ok) {
+            throw new Error(`Failed to fetch company names from IGDB API: ${companyResponse.statusText}`);
+        }
+        const companyData = await companyResponse.json();
+        return companyData.map(company => company.name);
+    } catch (error) {
+        console.error('Error fetching companies from IGDB:', error);
+        return [];
+    }
+}
+
+async function fetchIGDBCoverURL(coverID) {
+    const size = '1080p';
+    const accessToken = await getIGDBAccessToken();
+    if (!accessToken) {
+        throw new Error("Could not retrieve IGDB access token");
+    }
+
+    try {
+        const response = await fetchIGDBRequest('https://api.igdb.com/v4/covers', {
+            method: 'POST',
+            headers: {
+                'Client-ID': process.env.IGDB_CLIENT_ID,
+                'Authorization': `Bearer ${accessToken}`,
+                'Accept': 'application/json'
+            },
+            body: `fields image_id; where id = ${coverID};`
+        });
+        const coverData = await response.json();
+        if (coverData && coverData.image_id) {
+            const hash = coverData.image_id;
+            return `https://images.igdb.com/igdb/image/upload/t_${size}/${hash}.jpg`;
+        }
+        return null;
+    } catch (error) {
+        console.error('Error fetching IGDB cover URL:', error);
+        return null;
     }
 }
 

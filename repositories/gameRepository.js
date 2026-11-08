@@ -13,9 +13,12 @@ async function insert(game) {
         lrpStorefrontID: game.lrpStorefrontID,
         highestDiscountPercent: game.highestDiscountPercent,
         hdpStorefrontID: game.hdpStorefrontID,
+        description: game.description,
+        companies: game.companies,
         platforms: game.platforms,
-        isoCountryCode: game.isoCountryCode,
+        isoCountryCodes: game.isoCountryCodes,
         igdbGameID: game.igdbGameID,
+        igdbCoverURL: game.igdbCoverURL,
         cheapSharkGameID: game.cheapSharkGameID
     };
     const result = await gameCollection.insertOne(gameDocument);
@@ -32,9 +35,12 @@ async function update(game) {
         lrpStorefrontID: game.lrpStorefrontID,
         highestDiscountPercent: game.highestDiscountPercent,
         hdpStorefrontID: game.hdpStorefrontID,
+        description: game.description,
+        companies: game.companies,
         platforms: game.platforms,
-        isoCountryCode: game.isoCountryCode,
+        isoCountryCodes: game.isoCountryCodes,
         igdbGameID: game.igdbGameID,
+        igdbCoverURL: game.igdbCoverURL,
         cheapSharkGameID: game.cheapSharkGameID
     };
     const result = await gameCollection.updateOne({ _id: game.id }, { $set: gameDocument });

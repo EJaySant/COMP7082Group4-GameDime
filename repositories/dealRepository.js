@@ -13,7 +13,8 @@ async function insert(deal) {
         discountedPriceUSD: deal.discountedPriceUSD,
         discountPercent: deal.discountPercent,
         cheapSharkDealID: deal.cheapSharkDealID,
-        cheapSharkStorefrontID: deal.cheapSharkStorefrontID
+        cheapSharkStorefrontID: deal.cheapSharkStorefrontID,
+        cheapSharkThumbnailURL: deal.cheapSharkThumbnailURL
     };
     const result = await dealCollection.insertOne(dealDocument);
     deal.id = result.insertedId;
@@ -29,7 +30,8 @@ async function update(deal) {
         discountedPriceUSD: deal.discountedPriceUSD,
         discountPercent: deal.discountPercent,
         cheapSharkDealID: deal.cheapSharkDealID,
-        cheapSharkStorefrontID: deal.cheapSharkStorefrontID
+        cheapSharkStorefrontID: deal.cheapSharkStorefrontID,
+        cheapSharkThumbnailURL: deal.cheapSharkThumbnailURL
     };
     const result = await dealCollection.updateOne({ _id: deal.id }, { $set: dealDocument });
     console.log(`Updated ${result.modifiedCount} document(s)`);

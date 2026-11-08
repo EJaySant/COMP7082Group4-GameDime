@@ -10,10 +10,13 @@ class Game {
             lrpStorefrontID, 
             highestDiscountPercent, 
             hdpStorefrontID, 
+            description,
+            companies,
             platforms, 
-            isoCountryCode, 
+            isoCountryCodes, 
             igdbGameID,
-            cheapSharkGameID
+            igdbCoverURL,
+            cheapSharkGameID,
         } = {}
     ) {
         this.id = id || null;
@@ -23,21 +26,13 @@ class Game {
         this.lrpStorefrontID = lrpStorefrontID || null;
         this.highestDiscountPercent = highestDiscountPercent || 0;
         this.hdpStorefrontID = hdpStorefrontID || null;
+        this.description = description || null;
+        this.companies = companies || [];
         this.platforms = platforms || [];
-        this.isoCountryCode = isoCountryCode || null;
+        this.isoCountryCodes = isoCountryCodes || [];
         this.igdbGameID = igdbGameID || null;
+        this.igdbCoverURL = igdbCoverURL || null;
         this.cheapSharkGameID = cheapSharkGameID || null;
-    }
-
-    get lowestRegularPriceUSD() {
-        return this._lowestRegularPriceUSD;
-    }
-
-    set lowestRegularPriceUSD(newPrice) {
-        // if (newPrice !== null && !initializationErrorHandler.isNonNegativeNumber(newPrice)) {
-        //     throw new Error(`Invalid lowestRegularPriceUSD: ${newPrice}`);
-        // }
-        this._lowestRegularPriceUSD = newPrice;
     }
 
     get highestDiscountPercent() {
@@ -79,17 +74,6 @@ class Game {
             }
         }
         this._platforms = newPlatforms;
-    }
-
-    get isoCountryCode() {
-        return this._isoCountryCode;
-    }
-
-    set isoCountryCode(newCode) {
-        // if (newCode !== null && !initializationErrorHandler.isValidISOCountryCode(newCode)) {
-        //     throw new Error(`Invalid isoCountryCode: ${newCode}`);
-        // }
-        this._isoCountryCode = newCode;
     }
 }
 

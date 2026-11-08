@@ -33,6 +33,8 @@ async function fetchIGDBGamesByTitleSearch(title) {
             let genres = [];
             let platforms = [];
             let countryCodes = [];
+            let companies = [];
+            let coverURL = null;
 
             if (gameData.genres && gameData.genres.length > 0) {
                 genres = await utils.fetchIGDBGenres(gameData.genres);
@@ -43,15 +45,23 @@ async function fetchIGDBGamesByTitleSearch(title) {
             }
             
             if (gameData.involved_companies && gameData.involved_companies.length > 0) {
+                companies = await utils.fetchIGDBCompanies(gameData.involved_companies);
                 countryCodes = await utils.fetchIGDBCountryCode(gameData.involved_companies);
+            }
+
+            if (gameData.cover) {
+                coverURL = await utils.fetchIGDBCoverURL(gameData.cover);
             }
 
             return new Game({
                 title: gameData.name,
                 genres: genres,
+                description: gameData.summary || null,
+                companies: companies || [],
                 platforms: platforms,
-                isoCountryCode: countryCodes[0] || null,
-                igdbGameID: gameData.id || null
+                isoCountryCodes: countryCodes,
+                igdbGameID: gameData.id || null,
+                igdbCoverURL: coverURL || null
             });
         }));
 

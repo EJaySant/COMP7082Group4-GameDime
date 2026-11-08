@@ -10,7 +10,8 @@ class Deal {
             discountedPriceUSD,
             discountPercent,
             cheapSharkDealID,
-            cheapSharkStorefrontID
+            cheapSharkStorefrontID,
+            cheapSharkThumbnailURL
         } = {}
     ) {
         this.id = id || null;
@@ -21,6 +22,7 @@ class Deal {
         this.discountPercent = discountPercent || 0;
         this.cheapSharkDealID = cheapSharkDealID || null;
         this.cheapSharkStorefrontID = cheapSharkStorefrontID || null;
+        this.cheapSharkThumbnailURL = cheapSharkThumbnailURL || null;
     }
 
     get regularPriceUSD() {
