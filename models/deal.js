@@ -6,22 +6,47 @@ class Deal {
             id,
             storefrontID,
             gameID,
-            priceUSD,
+            regularPriceUSD,
+            discountedPriceUSD,
             discountPercent,
+            cheapSharkDealID,
+            cheapSharkStorefrontID
         } = {}
     ) {
         this.id = id || null;
         this.storefrontID = storefrontID || null;
         this.gameID = gameID || null;
-        this.priceUSD = priceUSD || null;
+        this.regularPriceUSD = regularPriceUSD || null;
+        this.discountedPriceUSD = discountedPriceUSD || null;
         this.discountPercent = discountPercent || 0;
+        this.cheapSharkDealID = cheapSharkDealID || null;
+        this.cheapSharkStorefrontID = cheapSharkStorefrontID || null;
+    }
+
+    get regularPriceUSD() {
+        return this._regularPriceUSD;
+    }
+
+    set regularPriceUSD(newPrice) {
+        if (!initializationErrorHandler.isNonNegativeNumber(newPrice)) {
+            throw new Error(`Invalid regularPriceUSD: ${newPrice}`);
+        }
+        this._regularPriceUSD = newPrice;
+    }
+
+    get discountedPriceUSD() {
+        return this._discountedPriceUSD;
     }
     
-    set priceUSD(newPrice) {
+    set discountedPriceUSD(newPrice) {
         if (!initializationErrorHandler.isNonNegativeNumber(newPrice)) {
-            throw new Error(`Invalid priceUSD: ${newPrice}`);
+            throw new Error(`Invalid discountedPriceUSD: ${newPrice}`);
         }
-        this._priceUSD = newPrice;
+        this._discountedPriceUSD = newPrice;
+    }
+
+    get discountPercent() {
+        return this._discountPercent;
     }
 
     set discountPercent(newPercent) {

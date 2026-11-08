@@ -10,7 +10,7 @@ class Game {
             lrpStorefrontID, 
             highestDiscountPercent, 
             hdpStorefrontID, 
-            platform, 
+            platforms, 
             isoCountryCode, 
             rawgGameID,
             cheapSharkGameID
@@ -23,10 +23,14 @@ class Game {
         this.lrpStorefrontID = lrpStorefrontID || null;
         this.highestDiscountPercent = highestDiscountPercent || 0;
         this.hdpStorefrontID = hdpStorefrontID || null;
-        this.platform = platform || null;
+        this.platforms = platforms || [];
         this.isoCountryCode = isoCountryCode || null;
         this.rawgGameID = rawgGameID || null;
         this.cheapSharkGameID = cheapSharkGameID || null;
+    }
+
+    get lowestRegularPriceUSD() {
+        return this._lowestRegularPriceUSD;
     }
 
     set lowestRegularPriceUSD(newPrice) {
@@ -36,6 +40,10 @@ class Game {
         this._lowestRegularPriceUSD = newPrice;
     }
 
+    get highestDiscountPercent() {
+        return this._highestDiscountPercent;
+    }
+
     set highestDiscountPercent(newPercent) {
         if (!initializationErrorHandler.isNumberBetween(newPercent, 0, 100)) {
             throw new Error(`Invalid highestDiscountPercent: ${newPercent}`);
@@ -43,18 +51,38 @@ class Game {
         this._highestDiscountPercent = newPercent;
     }
 
+    get genres() {
+        return this._genres;
+    }
+
     set genres(newGenres) {
-        if (!initializationErrorHandler.isGenreEnum(newGenres)) {
-            throw new Error(`Invalid genres: ${newGenres}`);
+        newGenres = Array.isArray(newGenres) ? newGenres : [newGenres];
+        newGenres = newGenres.map(genre => genre.toLowerCase());
+        for (const genre of newGenres) {
+            if (!initializationErrorHandler.isValidGenre(genre)) {
+                throw new Error(`Invalid genre: ${genre}`);
+            }
         }
         this._genres = newGenres;
     }
 
-    set platform(newPlatform) {
-        if (!initializationErrorHandler.isPlatformEnum(newPlatform)) {
-            throw new Error(`Invalid platform: ${newPlatform}`);
+    get platforms() {
+        return this._platforms;
+    }
+
+    set platforms(newPlatforms) {
+        newPlatforms = Array.isArray(newPlatforms) ? newPlatforms : [newPlatforms];
+        newPlatforms = newPlatforms.map(platform => platform.toLowerCase());
+        for (const platform of newPlatforms) {
+            if (!initializationErrorHandler.isValidPlatform(platform)) {
+                throw new Error(`Invalid platform: ${platform}`);
+            }
         }
-        this._platform = newPlatform;
+        this._platforms = newPlatforms;
+    }
+
+    get isoCountryCode() {
+        return this._isoCountryCode;
     }
 
     set isoCountryCode(newCode) {
