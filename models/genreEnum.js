@@ -41,4 +41,11 @@ const genreAliases = Object.freeze({
     'point-and-click': Genre.ADVENTURE
 });
 
-module.exports = { Genre, genreAliases };
+const categories = Object.values(Genre).map(genre => ({
+    name: genre.at(0).toUpperCase() + genre.slice(1),
+    symbol: genre.charAt(0).toUpperCase() + genre.slice(genre.length).toUpperCase(),
+    color: `hsl(${Math.floor(Math.random() * 360)}, 70%, 50%)`,
+    description: `Explore ${genre} games`
+}));
+
+module.exports = { Genre, genreAliases, categories };

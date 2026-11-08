@@ -171,8 +171,57 @@ async function getDealsByPage(pageNumber, pageSize) {
     return await dealRepository.findByPage(pageNumber, pageSize);
 }
 
-async function getDealsByGameId(gameId) {
-    return await dealRepository.findByGameId(gameId);
+async function getDiscoverDeals(tab, pageSize = 100) {
+    if (!['sellers', 'specials', 'free'].includes(tab)) {
+        return [];
+    }
+
+    const [deals, games, storefronts] = await Promise.all([
+        getDealsByPage(1, pageSize),
+        gameManager.getGames(1, pageSize),
+        storefrontManager.getAllStorefronts()
+    ]);
+
+    const gamesById = new Map(games.map(game => [String(game.id), game]));
+    const storefrontsById = new Map(storefronts.map(storefront => [
+        String(storefront.id),
+        storefront
+    ]));
+
+    const matchingDeals = deals
+        .filter(deal => tab !== 'free' || Number(deal.discountedPriceUSD) === 0)
+        .sort((left, right) => {
+            if (tab === 'sellers') {
+                return Number(right.discountPercent) - Number(left.discountPercent);
+            }
+
+            return Number(right.discountPercent) - Number(left.discountPercent);
+        })
+        .slice(0, 10);
+
+    return matchingDeals
+        .map(deal => {
+            const game = gamesById.get(String(deal.gameID));
+            const storefront = storefrontsById.get(String(deal.storefrontID));
+
+            if (!game) {
+                return null;
+            }
+
+            return {
+                gameID: game.cheapSharkGameID || game.id,
+                title: game.title,
+                thumbnail: deal.cheapSharkThumbnailURL || game.igdbCoverURL,
+                cheapestPrice: tab === 'free' ? '0.00' : deal.discountedPriceUSD,
+                storeID: storefront ? storefront.cheapSharkStorefrontID : null,
+                storeName: storefront ? storefront.name : 'Store',
+                dealID: deal.cheapSharkDealID,
+                dealUrl: deal.cheapSharkDealID
+                    ? getCheapSharkDealRedirectUrl(deal.cheapSharkDealID)
+                    : null
+            };
+        })
+        .filter(Boolean);
 }
 
 async function getDealsByStorefrontId(storefrontId) {
@@ -193,6 +242,7 @@ module.exports = {
     getDealById,
     getDealsByGameId,
     getDealsByPage,
+    getDiscoverDeals,
     getDealsByStorefrontId,
     getDealsByMinMaxPriceUSD
 };

@@ -48,7 +48,7 @@ async function removeById(dealId) {
 }
 
 async function findByPage(pageNumber, pageSize) {
-    const pageSkips = (pageNumber - 1) * pageSize;
+    const pageSkips = (Math.max(pageNumber, 1) - 1) * pageSize;
     const cursor = dealCollection.find().skip(pageSkips).limit(pageSize);
     const results = await cursor.toArray();
     console.log(`Found ${results.length} storefront game(s) on page ${pageNumber}`);

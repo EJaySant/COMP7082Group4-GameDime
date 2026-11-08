@@ -25,28 +25,6 @@ class Deal {
         this.cheapSharkThumbnailURL = cheapSharkThumbnailURL || null;
     }
 
-    get regularPriceUSD() {
-        return this._regularPriceUSD;
-    }
-
-    set regularPriceUSD(newPrice) {
-        if (!initializationErrorHandler.isNonNegativeNumber(newPrice)) {
-            throw new Error(`Invalid regularPriceUSD: ${newPrice}`);
-        }
-        this._regularPriceUSD = newPrice;
-    }
-
-    get discountedPriceUSD() {
-        return this._discountedPriceUSD;
-    }
-    
-    set discountedPriceUSD(newPrice) {
-        if (!initializationErrorHandler.isNonNegativeNumber(newPrice)) {
-            throw new Error(`Invalid discountedPriceUSD: ${newPrice}`);
-        }
-        this._discountedPriceUSD = newPrice;
-    }
-
     get discountPercent() {
         return this._discountPercent;
     }

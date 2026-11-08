@@ -26,11 +26,16 @@ app.set("views", path.join(__dirname, "views"));
 app.use("/css", express.static(path.join(__dirname, "public", "css")));
 app.use("/js", express.static(path.join(__dirname, "public", "js")));
 
-dealManager.scanDealsPeriodicallyHours(24);
+// dealManager.scanDealsPeriodicallyHours(24);
 
 // Homepage.
-app.get("/", (req, res) => {
-    res.render("home");
+app.get("/", async (req, res) => {
+    res.render("home", {
+        // discoverTabs: dealController.getDiscoverTabs(),
+        categoryCards: dealController.getCategoryCards(), 
+        carouselCategories: dealController.getCategoryCount(),
+        deals: await dealController.getDeals()
+    });
 });
 
 app.get("/login", (req, res) => {
