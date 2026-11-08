@@ -1,4 +1,9 @@
-<article class="game-row">
+<article
+    class="game-row"
+    role="link"
+    tabindex="0"
+    data-game-url="/game-deals/<%= encodeURIComponent(deal.gameID) %>"
+>
     <div class="game-art">
         <% if (deal.cheapSharkThumbnailURL) { %>
             <img

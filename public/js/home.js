@@ -11,6 +11,7 @@ let categoryPage = 0;
 const categoryTrack = document.getElementById("category-track");
 const categoryDots = document.getElementById("category-dots");
 const categoryCards = [...categoryTrack.querySelectorAll(".category-card")];
+const dealCards = document.querySelectorAll("[data-game-url]");
 // const gameList = document.getElementById("game-list");
 // const emptyMessage = document.getElementById("empty-message");
 // const resultsDescription = document.getElementById("results-description");
@@ -92,6 +93,24 @@ window.addEventListener("resize", () => {
 // GAME LIST RENDERING AND SEARCH
 // Discover Games is independent of category and price cards.
 // --------------------------------------------------
+
+dealCards.forEach(card => {
+    const navigateToGame = () => {
+        window.location.assign(card.dataset.gameUrl);
+    };
+
+    card.addEventListener("click", event => {
+        if (event.target.closest("a")) return;
+        navigateToGame();
+    });
+
+    card.addEventListener("keydown", event => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+
+        event.preventDefault();
+        navigateToGame();
+    });
+});
 
 
 // function formatPrice(price) {

@@ -425,6 +425,7 @@ input:focus-visible {
     border: 1px solid transparent;
     border-radius: 6px;
     background: var(--surface);
+    cursor: pointer;
     transition: background 0.2s, border-color 0.2s;
 }
 
