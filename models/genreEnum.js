@@ -17,7 +17,28 @@ const Genre = Object.freeze({
     FAMILY: 'family',
     BOARD_CARD: 'board-games',
     CARDS: 'card',
-    EDUCATIONAL: 'educational'
+    EDUCATIONAL: 'educational',
+    POINT_AND_CLICK: 'point-and-click',
+    MUSIC: 'music',
+    TACTICAL: 'tactical',
+    QUIZ_TRIVIA: 'quiz-trivia',
+    PINBALL: 'pinball',
+    VISUAL_NOVEL: 'visual-novel',
+    MOBA: 'moba'
 });
 
-module.exports = { Genre };
+const genreAliases = Object.freeze({
+    'role-playing-rpg': Genre.RPG,
+    'role-playing': Genre.RPG,
+    rpg: Genre.RPG,
+    simulator: Genre.SIMULATION,
+    sport: Genre.SPORTS,
+    platform: Genre.PLATFORMER,
+    'card-and-board-game': Genre.BOARD_CARD,
+    'hack-and-slash-beat-em-up': Genre.ACTION,
+    'real-time-strategy-rts': Genre.STRATEGY,
+    'turn-based-strategy-tbs': Genre.STRATEGY,
+    'point-and-click': Genre.ADVENTURE
+});
+
+module.exports = { Genre, genreAliases };
