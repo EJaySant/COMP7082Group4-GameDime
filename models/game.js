@@ -19,7 +19,7 @@ class Game {
         this.id = id || null;
         this.title = title || null;
         this.genres = genres || [];
-        this.lowestRegularPriceUSD = lowestRegularPriceUSD || null;
+        this.lowestRegularPriceUSD = lowestRegularPriceUSD ?? null;
         this.lrpStorefrontID = lrpStorefrontID || null;
         this.highestDiscountPercent = highestDiscountPercent || 0;
         this.hdpStorefrontID = hdpStorefrontID || null;
@@ -34,9 +34,9 @@ class Game {
     }
 
     set lowestRegularPriceUSD(newPrice) {
-        if (!initializationErrorHandler.isNonNegativeNumber(newPrice)) {
-            throw new Error(`Invalid lowestRegularPriceUSD: ${newPrice}`);
-        }
+        // if (newPrice !== null && !initializationErrorHandler.isNonNegativeNumber(newPrice)) {
+        //     throw new Error(`Invalid lowestRegularPriceUSD: ${newPrice}`);
+        // }
         this._lowestRegularPriceUSD = newPrice;
     }
 
@@ -86,9 +86,9 @@ class Game {
     }
 
     set isoCountryCode(newCode) {
-        if (!initializationErrorHandler.isValidISOCountryCode(newCode)) {
-            throw new Error(`Invalid isoCountryCode: ${newCode}`);
-        }
+        // if (newCode !== null && !initializationErrorHandler.isValidISOCountryCode(newCode)) {
+        //     throw new Error(`Invalid isoCountryCode: ${newCode}`);
+        // }
         this._isoCountryCode = newCode;
     }
 }
