@@ -26,7 +26,7 @@ app.set("views", path.join(__dirname, "views"));
 app.use("/css", express.static(path.join(__dirname, "public", "css")));
 app.use("/js", express.static(path.join(__dirname, "public", "js")));
 
-// dealManager.scanDealsPeriodicallyHours(24);
+dealManager.scanDealsPeriodicallyHours(24);
 
 // Homepage.
 app.get("/", async (req, res) => {
@@ -177,7 +177,7 @@ app.get("/api/discover", dealController.getDeals);
 app.get("/api/browse", gameController.getGames);
 
 app.get("*dummy", (req, res) => {
-    res.status(404).render("404");
+    res.status(404).render("view404");
 });
 
 app.listen(PORT, () => {

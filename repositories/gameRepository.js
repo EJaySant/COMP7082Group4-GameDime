@@ -18,6 +18,7 @@ async function insert(game) {
         companies: game.companies,
         platforms: game.platforms,
         isoCountryCodes: game.isoCountryCodes,
+        releaseDateUnixTimestamp: game.releaseDateUnixTimestamp,
         igdbGameID: game.igdbGameID,
         igdbCoverURL: game.igdbCoverURL,
         cheapSharkGameID: game.cheapSharkGameID
@@ -40,6 +41,7 @@ async function update(game) {
         companies: game.companies,
         platforms: game.platforms,
         isoCountryCodes: game.isoCountryCodes,
+        releaseDateUnixTimestamp: game.releaseDateUnixTimestamp,
         igdbGameID: game.igdbGameID,
         igdbCoverURL: game.igdbCoverURL,
         cheapSharkGameID: game.cheapSharkGameID

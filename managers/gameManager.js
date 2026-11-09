@@ -20,7 +20,7 @@ async function fetchIGDBGamesByTitleSearch(title) {
                 'Authorization': `Bearer ${accessToken}`,
                 'Accept': 'application/json'
             },
-            body: `fields genres,name,platforms,slug,involved_companies; search "${title}";`
+            body: `fields genres,name,platforms,slug,involved_companies,cover,summary,first_release_date; search "${title}";`
         });
         if (!response.ok) {
             throw new Error(`Failed to fetch games from IGDB API: ${response.statusText}`);
@@ -60,8 +60,9 @@ async function fetchIGDBGamesByTitleSearch(title) {
                 companies: companies || [],
                 platforms: platforms,
                 isoCountryCodes: countryCodes,
+                releaseDateUnixTimestamp: gameData.first_release_date || null,
                 igdbGameID: gameData.id || null,
-                igdbCoverURL: coverURL || null
+                igdbCoverURL: coverURL || null,
             });
         }));
 

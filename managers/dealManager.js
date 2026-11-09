@@ -13,24 +13,24 @@ const CHEAP_SHARK_PAGE_SIZE = 60;
 async function scanDeals() {
     await storefrontManager.scanStorefronts();
     
-    const dealsWithTitle = await fetchCheapSharkDeals();
-    if (dealsWithTitle == null) {
+    const dealData = await fetchCheapSharkDeals();
+    if (dealData == null) {
         throw new Error("Could not retrieve deals from CheapShark API");
     }
 
     const storefronts = await storefrontManager.getAllStorefronts();
 
-    for (const dealWithTitle of dealsWithTitle) {
-        const games = await gameManager.fetchIGDBGamesByTitleSearch(dealWithTitle.title);
+    for (const data of dealData) {
+        const games = await gameManager.fetchIGDBGamesByTitleSearch(data.title);
         if (!games || games.length === 0) {
-            console.log(`Game not found for deal: ${dealWithTitle.title}`);
+            console.log(`Game not found for deal: ${data.title}`);
             continue;
         }
 
         let game = games[0];
-        const storefront = storefronts.find(s => s.cheapSharkStorefrontID === dealWithTitle.cheapSharkStorefrontID);
+        const storefront = storefronts.find(s => s.cheapSharkStorefrontID === data.cheapSharkStorefrontID);
         if (!storefront) {
-            console.warn(`Storefront not found for deal: ${dealWithTitle.title}`);
+            console.warn(`Storefront not found for deal: ${data.title}`);
             continue;
         }
 
@@ -41,33 +41,37 @@ async function scanDeals() {
             game = existingGames[0];
         }
 
-        if (game.lowestRegularPriceUSD === null || game.lowestRegularPriceUSD > parseFloat(dealWithTitle.regularPriceUSD)) {
-            game.lowestRegularPriceUSD = parseFloat(dealWithTitle.regularPriceUSD);
+        if (game.lowestRegularPriceUSD === null || game.lowestRegularPriceUSD > parseFloat(data.regularPriceUSD)) {
+            game.lowestRegularPriceUSD = parseFloat(data.regularPriceUSD);
             game.lrpStorefrontID = storefront.id;
         }
 
-        if (game.highestDiscountPercent === null || game.highestDiscountPercent < parseFloat(dealWithTitle.discountPercent)) {
-            game.highestDiscountPercent = parseFloat(dealWithTitle.discountPercent);
+        if (game.highestDiscountPercent === null || game.highestDiscountPercent < parseFloat(data.discountPercent)) {
+            game.highestDiscountPercent = parseFloat(data.discountPercent);
             game.hdpStorefrontID = storefront.id;
         }
 
-        game.cheapSharkGameID = dealWithTitle.cheapSharkGameID;
+        if (game.releaseDateUnixTimestamp === null || game.releaseDateUnixTimestamp > data.releaseDateUNIXTimestamp) {
+            game.releaseDateUnixTimestamp = data.releaseDateUNIXTimestamp;
+        }
+
+        game.cheapSharkGameID = data.cheapSharkGameID;
 
         await gameManager.updateGame(game);
 
-        dealWithTitle.storefrontID = storefront.id;
-        dealWithTitle.gameID = game.id;
+        data.storefrontID = storefront.id;
+        data.gameID = game.id;
 
-        const existingDeals = await dealRepository.findByGameId(dealWithTitle.gameID);
+        const existingDeals = await dealRepository.findByGameId(data.gameID);
         const existingDeal = existingDeals.find(
-            existing => existing.storefrontID === dealWithTitle.storefrontID
+            existing => existing.storefrontID === data.storefrontID
         );
 
         if (existingDeal) {
-            dealWithTitle.id = existingDeal.id;
-            await dealRepository.update(dealWithTitle);
+            data.id = existingDeal.id;
+            await dealRepository.update(data);
         } else {
-            await dealRepository.insert(dealWithTitle);
+            await dealRepository.insert(data);
         }
     }
 }
@@ -89,7 +93,7 @@ async function scanDealsPeriodicallyHours(hours) {
 }
 
 async function fetchCheapSharkDeals() {
-    const dealsWithTitle = [];
+    const dealData = [];
     try {
         let pageNumber = 0;
 
@@ -108,15 +112,16 @@ async function fetchCheapSharkDeals() {
 
             const data = await response.json();
 
-            dealsWithTitle.push(...data.map(dealData => ({
+            dealData.push(...data.map(dealData => ({
                 title: dealData.title,
                 regularPriceUSD: parseFloat(dealData.normalPrice),
                 discountedPriceUSD: parseFloat(dealData.salePrice),
                 discountPercent: parseFloat(dealData.savings),
+                releaseDateUNIXTimestamp: dealData.releaseDate,
                 cheapSharkGameID: dealData.gameID,
                 cheapSharkDealID: dealData.dealID,
                 cheapSharkStorefrontID: dealData.storeID,
-                cheapSharkThumbnailURL: dealData.thumb
+                cheapSharkThumbnailURL: dealData.thumb,
             })));
 
             const totalPageCount = Number(
@@ -136,7 +141,7 @@ async function fetchCheapSharkDeals() {
             pageNumber += 1;
         }
         
-        return dealsWithTitle;
+        return dealData;
     } catch (error) {
         console.error('Error fetching deals from CheapShark:', error);
         return null;
