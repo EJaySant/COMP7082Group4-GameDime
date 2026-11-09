@@ -239,8 +239,10 @@ async function fetchIGDBCoverURL(coverID) {
             body: `fields image_id; where id = ${coverID};`
         });
         const coverData = await response.json();
-        if (coverData && coverData.image_id) {
-            const hash = coverData.image_id;
+        const cover = coverData[0];
+
+        if (coverData.length > 0 && cover.image_id) {
+            const hash = cover.image_id;
             return `https://images.igdb.com/igdb/image/upload/t_${size}/${hash}.jpg`;
         }
         return null;
