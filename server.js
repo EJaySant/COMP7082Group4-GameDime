@@ -7,6 +7,7 @@ const session = require("express-session");
 const dealManager = require("./managers/dealManager");
 const gameController = require("./controllers/gameController");
 const dealController = require("./controllers/dealController");
+const userController = require('./controllers/userController');
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -27,7 +28,6 @@ app.set("views", path.join(__dirname, "views"));
 app.use("/css", express.static(path.join(__dirname, "public", "css")));
 app.use("/js", express.static(path.join(__dirname, "public", "js")));
 
-dealManager.scanDealsPeriodicallyHours(24);
 // Middleware for parsing form data and sessions
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
@@ -42,8 +42,6 @@ app.use((req, res, next) => {
     next();
 });
 
-const userController = require('./controllers/userController');
-
 // User Authentication Routes
 app.get('/register', (req, res) => userController.getRegister(req, res));
 app.post('/register', (req, res) => userController.postRegister(req, res));
@@ -56,6 +54,7 @@ app.get('/logout', (req, res) => {
     });
 });
 
+// dealManager.scanDealsPeriodicallyHours(24);
 
 // Homepage.
 app.get("/", async (req, res) => {
@@ -207,6 +206,69 @@ app.get("/api/browse", gameController.getGames);
 app.get("*dummy", (req, res) => {
     res.status(404).render("view404");
 });
+
+// app.get("/api/microsoft-deals", async (req, res) => {
+//     try {
+//         const title = req.query.title?.trim();
+//         const itadApiKey = process.env.ITAD_API_KEY;
+
+//         if (!itadApiKey) {
+//             return res.status(500).json({ error: "ITAD_API_KEY is missing in environment variables." });
+//         }
+
+//         if (!title) {
+//             return res.status(400).json({ error: "Please provide a game title to search." });
+//         }
+
+//         const headers = { 
+//             "User-Agent": "GameDime/1.0",
+//             "Content-Type": "application/json"
+//         };
+
+//         const searchUrl = new URL("https://api.isthereanydeal.com/games/search/v1");
+//         searchUrl.searchParams.set("key", itadApiKey);
+//         searchUrl.searchParams.set("title", title);
+
+//         const searchRes = await fetch(searchUrl, { headers, signal: AbortSignal.timeout(10000) });
+//         if (!searchRes.ok) {
+//             throw new Error(`ITAD Search failed with status ${searchRes.status}`);
+//         }
+            
+//         const searchResults = await searchRes.json();
+//         if (!searchResults || searchResults.length === 0) {
+//             return res.json([]);
+//         }
+
+//         const gameId = searchResults[0].id;
+//         const gameTitle = searchResults[0].title;
+
+//         const overviewUrl = new URL("https://api.isthereanydeal.com/games/overview/v2");
+//         overviewUrl.searchParams.set("key", itadApiKey);
+
+//         const overviewRes = await fetch(overviewUrl, {
+//             method: "POST",
+//             headers,
+//             body: JSON.stringify([gameId]),
+//             signal: AbortSignal.timeout(10000)
+//         });
+
+//         if (!overviewRes.ok) { 
+//             throw new Error(`ITAD Overview failed with status ${overviewRes.status}`);
+//         }
+
+//         const overviewData = await overviewRes.json();
+
+//         res.json({
+//             gameID: gameId,
+//             title: gameTitle,
+//             dealOverview: overviewData[0] || null
+//         });
+
+//     } catch (error) {
+//         console.error("ITAD API error:", error.message);
+//         res.status(502).json({ error: "Unable to retrieve Microsoft Store deals from IsThereAnyDeal." });
+//     }
+// });
 
 app.listen(PORT, () => {
     console.log(`GameDime running at http://localhost:${PORT}`);
