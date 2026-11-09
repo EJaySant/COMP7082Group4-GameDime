@@ -2,6 +2,8 @@ require("dotenv").config();
 
 const path = require("path");
 const express = require("express");
+const session = require("express-session");
+const userRoutes = require("./routes/userRoutes");
 
 const dealManager = require("./managers/dealManager");
 const gameController = require("./controllers/gameController");
@@ -27,6 +29,23 @@ app.use("/css", express.static(path.join(__dirname, "public", "css")));
 app.use("/js", express.static(path.join(__dirname, "public", "js")));
 
 dealManager.scanDealsPeriodicallyHours(24);
+// Middleware for parsing form data and sessions
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(session({
+    secret: process.env.SESSION_SECRET || 'gamedime-secret-key',
+    resave: false,
+    saveUninitialized: false
+}));
+
+app.use((req, res, next) => {
+    res.locals.username = req.session ? req.session.username : null;
+    next();
+});
+
+// Mount user routes (login / register)
+app.use("/", userRoutes);
+
 
 // Homepage.
 app.get("/", async (req, res) => {
@@ -38,11 +57,10 @@ app.get("/", async (req, res) => {
     });
 });
 
-app.get("/login", (req, res) => {
-    res.render("login");
-});
+
 
 app.get("/game-deals/:id", gameController.getGameById);
+
 
 app.get("/wishlist", (req, res) => {
     res.render("wishlist");

@@ -1,0 +1,56 @@
+<%- include("templates/header", {
+    styles: ["/css/register.css"],
+}) %>
+
+<body class="register-page">
+    <main class="register-container">
+        <h1 class="register-title">GameDime Register</h1>
+
+        <% if (locals.error && error) { %>
+            <p id="message" role="status" style="color: red;"><%= error %></p>
+        <% } else { %>
+            <p id="message" role="status"></p>
+        <% } %>
+
+        <form id="registerForm" action="/register" method="POST">
+            <label for="username">Username:</label>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                autocomplete="username"
+                required
+            >
+
+            <br><br>
+
+            <label for="email">Email:</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                autocomplete="email"
+                required
+            >
+
+            <br><br>
+
+            <label for="password">Password:</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                autocomplete="new-password"
+                required
+            >
+
+            <br><br>
+
+            <button type="submit" id="registerButton">Register</button>
+        </form>
+
+        <p>Already have an account? <a href="/login">Login</a></p>
+    </main>
+</body>
+
+<%- include("templates/footer") %>

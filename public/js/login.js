@@ -4,17 +4,17 @@ const message = document.getElementById("message");
 loginForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
-    const username = document.getElementById("username").value;
+    const email = document.getElementById("email").value;
     const password = document.getElementById("password").value;
 
     try {
-        const response = await fetch("/api/login", {
+        const response = await fetch("/login", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                username: username,
+                email: email,
                 password: password
             })
         });
@@ -22,16 +22,21 @@ loginForm.addEventListener("submit", async function(event) {
         const data = await response.json();
 
         if (response.ok) {
-            message.textContent = "Login successful!";
+            message.style.color = "green";
+            message.textContent = `Login successful! Welcome ${data.username}`;
             
-            // Eventually:
-            // window.location.href = "home.html";
+            // Redirect to home/dashboard after a brief moment
+            setTimeout(() => {
+                window.location.href = "/"; 
+            }, 1000);
         } else {
-            message.textContent = data.message || "Invalid username or password.";
+            message.style.color = "red";
+            message.textContent = data.message || "Invalid email or password.";
         }
 
     } catch (error) {
         console.error("Login error:", error);
+        message.style.color = "red";
         message.textContent = "Unable to connect to the server.";
     }
 });

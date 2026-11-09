@@ -7,36 +7,40 @@
     <main class="login-container">
         <h1 class="login-title">GameDime Login</h1>
 
-    <form id="loginForm">
-        <label for="username">Username:</label>
-        <input
-            type="text"
-            id="username"
-            name="username"
-            autocomplete="username"
-            required
-        >
+        <% if (locals.error && error) { %>
+            <p id="message" role="status" style="color: red;"><%= error %></p>
+        <% } else { %>
+            <p id="message" role="status"></p>
+        <% } %>
 
-        <br><br>
+        <form id="loginForm" action="/login" method="POST">
+            <label for="email">Email:</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                autocomplete="email"
+                required
+            >
 
-        <label for="password">Password:</label>
-        <input
-            type="password"
-            id="password"
-            name="password"
-            autocomplete="current-password"
-            required
-        >
+            <br><br>
 
-        <br><br>
+            <label for="password">Password:</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                autocomplete="current-password"
+                required
+            >
 
-        <button type="submit" id="loginButton">Login</button>
-    </form>
+            <br><br>
 
-    <p id="message" role="status"></p>
+            <button type="submit" id="loginButton">Login</button>
+        </form>
 
-    <script src="/js/login.js"></script>
-
+        <p>Don't have an account? <a href="/register">Register</a></p>
+    </main>
 </body>
 
 <%- include("templates/footer") %>
