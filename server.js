@@ -3,7 +3,6 @@ require("dotenv").config();
 const path = require("path");
 const express = require("express");
 const session = require("express-session");
-const userRoutes = require("./routes/userRoutes");
 
 const dealManager = require("./managers/dealManager");
 const gameController = require("./controllers/gameController");
@@ -43,8 +42,19 @@ app.use((req, res, next) => {
     next();
 });
 
-// Mount user routes (login / register)
-app.use("/", userRoutes);
+const userController = require('./controllers/userController');
+
+// User Authentication Routes
+app.get('/register', (req, res) => userController.getRegister(req, res));
+app.post('/register', (req, res) => userController.postRegister(req, res));
+app.get('/login', (req, res) => userController.getLogin(req, res));
+app.post('/login', (req, res) => userController.postLogin(req, res));
+app.get('/logout', (req, res) => {
+    req.session.destroy((err) => {
+        if (err) console.error("Error destroying session:", err);
+        res.redirect('/');
+    });
+});
 
 
 // Homepage.
