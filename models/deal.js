@@ -9,7 +9,10 @@ class Deal {
             discountPercent,
             cheapSharkDealID,
             cheapSharkStorefrontID,
-            cheapSharkThumbnailURL
+            cheapSharkThumbnailURL,
+            itadGameID,
+            itadDealID,
+            dealUrl
         } = {}
     ) {
         this.id = id || null;
@@ -21,6 +24,9 @@ class Deal {
         this.cheapSharkDealID = cheapSharkDealID || null;
         this.cheapSharkStorefrontID = cheapSharkStorefrontID || null;
         this.cheapSharkThumbnailURL = cheapSharkThumbnailURL || null;
+        this.itadGameID = itadGameID || null;
+        this.itadDealID = itadDealID || null;
+        this.dealUrl = dealUrl || null;
     }
 
     get hasDiscount() {
@@ -28,6 +34,9 @@ class Deal {
     }
 
     get dealURL() {
+        if (this.dealUrl) {
+            return this.dealUrl;
+        }
         return this.cheapSharkDealID
             ? `https://www.cheapshark.com/redirect?dealID=${this.cheapSharkDealID}`
             : null;

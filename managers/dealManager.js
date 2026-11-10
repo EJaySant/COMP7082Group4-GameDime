@@ -75,7 +75,7 @@ async function scanDeals() {
 
         const existingDeals = await dealRepository.findByGameId(data.gameID);
         const existingDeal = existingDeals.find(
-            existing => existing.storefrontID === data.storefrontID
+            existing => String(existing.storefrontID) === String(data.storefrontID)
         );
 
         if (existingDeal) {
@@ -133,6 +133,7 @@ async function fetchCheapSharkDeals() {
                 cheapSharkDealID: dealData.dealID,
                 cheapSharkStorefrontID: dealData.storeID,
                 cheapSharkThumbnailURL: dealData.thumb,
+                dealURL: dealData.dealID ? getCheapSharkDealRedirectUrl(dealData.dealID) : null
             })));
 
             const totalPageCount = Number(
@@ -167,11 +168,11 @@ async function fetchITADDeals() {
     }
 
     const testTitles = [
-        "Halo: The Master Chief Collection"
-        // "Forza Horizon 5",
-        // "Gears of War 4",
-        // "Minecraft",
-        // "Sea of Thieves"
+        "Halo: The Master Chief Collection",
+        "Forza Horizon 5",
+        "Gears of War 4",
+        "Minecraft",
+        "Sea of Thieves"
     ];
 
     const headers = { 
@@ -332,9 +333,8 @@ async function getDiscoverDeals(tab, pageSize = 100) {
                 storeID: storefront ? storefront.cheapSharkStorefrontID : null,
                 storeName: storefront ? storefront.name : 'Store',
                 dealID: deal.cheapSharkDealID,
-                dealUrl: deal.cheapSharkDealID
-                    ? getCheapSharkDealRedirectUrl(deal.cheapSharkDealID)
-                    : null
+                dealUrl: deal.dealURL || 
+                    (deal.cheapSharkDealID ? getCheapSharkDealRedirectUrl(deal.cheapSharkDealID) : null)
             };
         })
         .filter(Boolean);
