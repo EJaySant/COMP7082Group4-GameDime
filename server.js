@@ -81,127 +81,127 @@ app.get("/browse", (req, res) => {
 
 app.get("/api/filter-options", gameController.getFilterOptions);
 
-app.get("/api/games", async (req, res) => {
-    try {
-        const title = req.query.title?.trim();
+// app.get("/api/games", async (req, res) => {
+//     try {
+//         const title = req.query.title?.trim();
 
-        if (!title) {
-            return res.status(400).json({
-                error: "Please provide a game title to search for."
-            });
-        }
+//         if (!title) {
+//             return res.status(400).json({
+//                 error: "Please provide a game title to search for."
+//             });
+//         }
 
-        const headers = {
-            "User-Agent": "GameDime/1.0"
-        };
+//         const headers = {
+//             "User-Agent": "GameDime/1.0"
+//         };
 
-        async function fetchCheapShark(url) {
-            const response = await fetch(url, {
-                headers,
-                signal: AbortSignal.timeout(10000)
-            });
+//         async function fetchCheapShark(url) {
+//             const response = await fetch(url, {
+//                 headers,
+//                 signal: AbortSignal.timeout(10000)
+//             });
 
-            if (!response.ok) {
-                throw new Error(
-                    `CheapShark returned status ${response.status}`
-                );
-            }
+//             if (!response.ok) {
+//                 throw new Error(
+//                     `CheapShark returned status ${response.status}`
+//                 );
+//             }
 
-            return response.json();
-        }
+//             return response.json();
+//         }
 
-        // 1. Search for games by title.
-        const searchUrl = new URL(
-            "https://www.cheapshark.com/api/1.0/games"
-        );
+//         // 1. Search for games by title.
+//         const searchUrl = new URL(
+//             "https://www.cheapshark.com/api/1.0/games"
+//         );
 
-        searchUrl.searchParams.set("title", title);
-        searchUrl.searchParams.set("limit", "10");
+//         searchUrl.searchParams.set("title", title);
+//         searchUrl.searchParams.set("limit", "10");
 
-        const games = await fetchCheapShark(searchUrl);
+//         const games = await fetchCheapShark(searchUrl);
 
-        if (games.length === 0) {
-            return res.json([]);
-        }
+//         if (games.length === 0) {
+//             return res.json([]);
+//         }
 
-        // 2. Look up all deals for these games in one request.
-        const detailsUrl = new URL(
-            "https://www.cheapshark.com/api/1.0/games"
-        );
+//         // 2. Look up all deals for these games in one request.
+//         const detailsUrl = new URL(
+//             "https://www.cheapshark.com/api/1.0/games"
+//         );
 
-        detailsUrl.searchParams.set(
-            "ids",
-            games.map(game => game.gameID).join(",")
-        );
+//         detailsUrl.searchParams.set(
+//             "ids",
+//             games.map(game => game.gameID).join(",")
+//         );
 
-        // 3. Get the store ID-to-name mapping.
-        const storesUrl = new URL(
-            "https://www.cheapshark.com/api/1.0/stores"
-        );
+//         // 3. Get the store ID-to-name mapping.
+//         const storesUrl = new URL(
+//             "https://www.cheapshark.com/api/1.0/stores"
+//         );
 
-        const [details, stores] = await Promise.all([
-            fetchCheapShark(detailsUrl),
-            fetchCheapShark(storesUrl)
-        ]);
+//         const [details, stores] = await Promise.all([
+//             fetchCheapShark(detailsUrl),
+//             fetchCheapShark(storesUrl)
+//         ]);
 
-        const storeNames = Object.fromEntries(
-            stores.map(store => [
-                store.storeID,
-                store.storeName
-            ])
-        );
+//         const storeNames = Object.fromEntries(
+//             stores.map(store => [
+//                 store.storeID,
+//                 store.storeName
+//             ])
+//         );
 
-        // 4. Return each game with its cheapest available deal.
-        const results = games.map(game => {
-            const gameDetails = details[game.gameID];
+//         // 4. Return each game with its cheapest available deal.
+//         const results = games.map(game => {
+//             const gameDetails = details[game.gameID];
 
-            const deals = gameDetails?.deals || [];
+//             const deals = gameDetails?.deals || [];
 
-            const cheapestDeal = deals.reduce((lowest, deal) => {
-                if (
-                    !lowest ||
-                    Number(deal.price) < Number(lowest.price)
-                ) {
-                    return deal;
-                }
+//             const cheapestDeal = deals.reduce((lowest, deal) => {
+//                 if (
+//                     !lowest ||
+//                     Number(deal.price) < Number(lowest.price)
+//                 ) {
+//                     return deal;
+//                 }
 
-                return lowest;
-            }, null);
+//                 return lowest;
+//             }, null);
 
-            const dealID =
-                cheapestDeal?.dealID || game.cheapestDealID;
+//             const dealID =
+//                 cheapestDeal?.dealID || game.cheapestDealID;
 
-            const storeID = cheapestDeal?.storeID;
+//             const storeID = cheapestDeal?.storeID;
 
-            return {
-                gameID: game.gameID,
-                title: game.external,
-                thumbnail: game.thumb,
-                cheapestPrice: cheapestDeal
-                    ? cheapestDeal.price
-                    : game.cheapest,
-                storeID: storeID || null,
-                storeName: storeID
-                    ? storeNames[storeID] || "Unknown store"
-                    : null,
-                dealID: dealID || null,
-                dealUrl: dealID
-                    ? `https://www.cheapshark.com/redirect?dealID=${dealID}`
-                    : null
-            };
-        });
+//             return {
+//                 gameID: game.gameID,
+//                 title: game.external,
+//                 thumbnail: game.thumb,
+//                 cheapestPrice: cheapestDeal
+//                     ? cheapestDeal.price
+//                     : game.cheapest,
+//                 storeID: storeID || null,
+//                 storeName: storeID
+//                     ? storeNames[storeID] || "Unknown store"
+//                     : null,
+//                 dealID: dealID || null,
+//                 dealUrl: dealID
+//                     ? `https://www.cheapshark.com/redirect?dealID=${dealID}`
+//                     : null
+//             };
+//         });
 
-        res.json(results);
-    } catch (error) {
-        console.error("CheapShark API error:", error.message);
+//         res.json(results);
+//     } catch (error) {
+//         console.error("CheapShark API error:", error.message);
 
-        res.status(502).json({
-            error: "Unable to retrieve games from CheapShark right now."
-        });
-    }
-});
+//         res.status(502).json({
+//             error: "Unable to retrieve games from CheapShark right now."
+//         });
+//     }
+// });
 
-app.get("/api/discover", dealController.getDeals);
+// app.get("/api/discover", dealController.getDeals);
 
 app.get("/api/browse", gameController.getGames);
 
