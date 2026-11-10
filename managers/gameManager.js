@@ -43,7 +43,7 @@ async function fetchIGDBGamesByTitleSearch(title) {
             if (gameData.platforms && gameData.platforms.length > 0) {
                 platforms = await utils.fetchIGDBPlatforms(gameData.platforms);
             }
-            
+
             if (gameData.involved_companies && gameData.involved_companies.length > 0) {
                 companies = await utils.fetchIGDBCompanies(gameData.involved_companies);
                 countryCodes = await utils.fetchIGDBCountryCode(gameData.involved_companies);
@@ -138,6 +138,18 @@ async function getGamesByIsoCountryCode(isoCountryCode) {
     return await gameRepository.findByISOCountryCode(isoCountryCode);
 }
 
+async function getFilteredGames({ query, sortCriteria, pageNum, limitNum }) {
+    return await gameRepository.findFiltered({ query, sortCriteria, pageNum, limitNum });
+}
+
+async function getDistinctGenres() {
+    return await gameRepository.getDistinctGenres();
+}
+
+async function getDistinctPlatforms() {
+    return await gameRepository.getDistinctPlatforms();
+}
+
 module.exports = {
     fetchIGDBGamesByTitleSearch,
     insertGame,
@@ -148,5 +160,8 @@ module.exports = {
     getGamesByTitle,
     getGamesByGenre,
     getGamesByPlatform,
-    getGamesByIsoCountryCode
+    getGamesByIsoCountryCode,
+    getFilteredGames,
+    getDistinctGenres,
+    getDistinctPlatforms
 };

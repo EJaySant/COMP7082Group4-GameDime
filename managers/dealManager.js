@@ -12,7 +12,7 @@ const CHEAP_SHARK_PAGE_SIZE = 60;
 
 async function scanDeals() {
     await storefrontManager.scanStorefronts();
-    
+
     const dealData = await fetchCheapSharkDeals();
     if (dealData == null) {
         throw new Error("Could not retrieve deals from CheapShark API");
@@ -41,8 +41,14 @@ async function scanDeals() {
             game = existingGames[0];
         }
 
-        if (game.lowestRegularPriceUSD === null || game.lowestRegularPriceUSD > parseFloat(data.regularPriceUSD)) {
-            game.lowestRegularPriceUSD = parseFloat(data.regularPriceUSD);
+        // Evaluate the true lowest active price (taking sale price into account)
+        const bestDealPrice = Math.min(
+            parseFloat(data.regularPriceUSD),
+            parseFloat(data.discountedPriceUSD)
+        );
+
+        if (game.lowestRegularPriceUSD === null || game.lowestRegularPriceUSD > bestDealPrice) {
+            game.lowestRegularPriceUSD = bestDealPrice;
             game.lrpStorefrontID = storefront.id;
         }
 
@@ -79,7 +85,7 @@ async function scanDeals() {
 async function scanDealsPeriodicallyHours(hours) {
     await scanDeals().then(() => {
         console.log(`Deals scanned successfully at ${new Date().toISOString()}`);
-    }); 
+    });
 
     setInterval(async () => {
         try {
@@ -140,7 +146,7 @@ async function fetchCheapSharkDeals() {
             }
             pageNumber += 1;
         }
-        
+
         return dealData;
     } catch (error) {
         console.error('Error fetching deals from CheapShark:', error);
@@ -161,7 +167,7 @@ function deleteDeal(deal) {
 }
 
 function deleteDealById(id) {
-    dealRepository.removeById(id);  
+    dealRepository.removeById(id);
 }
 
 async function getDealById(id) {

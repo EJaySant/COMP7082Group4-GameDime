@@ -11,6 +11,7 @@ async function insert(game) {
         title: game.title,
         genres: game.genres,
         lowestRegularPriceUSD: game.lowestRegularPriceUSD,
+        lowestDiscountedPriceUSD: game.lowestDiscountedPriceUSD,
         lrpStorefrontID: game.lrpStorefrontID,
         highestDiscountPercent: game.highestDiscountPercent,
         hdpStorefrontID: game.hdpStorefrontID,
@@ -34,6 +35,7 @@ async function update(game) {
         title: game.title,
         genres: game.genres,
         lowestRegularPriceUSD: game.lowestRegularPriceUSD,
+        lowestDiscountedPriceUSD: game.lowestDiscountedPriceUSD,
         lrpStorefrontID: game.lrpStorefrontID,
         highestDiscountPercent: game.highestDiscountPercent,
         hdpStorefrontID: game.hdpStorefrontID,
@@ -126,6 +128,30 @@ async function findByISOCountryCode(countryCode) {
     }));
 }
 
+async function findFiltered({ query, sortCriteria, pageNum, limitNum }) {
+    const pageSkips = (pageNum - 1) * limitNum;
+    const cursor = gameCollection.find(query).sort(sortCriteria).skip(pageSkips).limit(limitNum);
+    const results = await cursor.toArray();
+    const totalMatches = await gameCollection.countDocuments(query);
+
+    const games = results.map(result => new Game({
+        ...result,
+        id: result._id
+    }));
+
+    return { games, totalMatches };
+}
+
+async function getDistinctGenres() {
+    const genres = await gameCollection.distinct("genres");
+    return genres.filter(Boolean).sort();
+}
+
+async function getDistinctPlatforms() {
+    const platforms = await gameCollection.distinct("platforms");
+    return platforms.filter(Boolean).sort();
+}
+
 module.exports = {
     insert,
     update,
@@ -136,5 +162,8 @@ module.exports = {
     findByTitle,
     findByGenre,
     findByPlatform,
+    findFiltered,
+    getDistinctGenres,
+    getDistinctPlatforms,
     findByISOCountryCode
 };

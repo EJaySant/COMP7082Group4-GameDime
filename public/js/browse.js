@@ -1,5 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
     const genreSelect = document.getElementById("genreFilter");
+    const platformSelect = document.getElementById("platformFilter");
     const priceSlider = document.getElementById("priceSlider");
     const priceDisplay = document.getElementById("priceDisplay");
     const sortFilter = document.getElementById("sortFilter");
@@ -18,11 +19,17 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentPage = 1;
     let maxPages = 1;
 
-    // 1. Read initial state from URL query parameters (e.g. from Home page links)
+    // 1. Read initial state from URL query parameters (e.g. from Home page links or bookmarks)
     const urlParams = new URLSearchParams(window.location.search);
-    if (genreSelect && urlParams.has("genre")) genreSelect.value = urlParams.get("genre");
-    if (sortFilter && urlParams.has("sortBy")) sortFilter.value = urlParams.get("sortBy");
-    if (headerSearch && urlParams.has("search")) headerSearch.value = urlParams.get("search");
+    const initialGenre = urlParams.get("genre") || "";
+    const initialPlatform = urlParams.get("platform") || "";
+    const initialSort = urlParams.get("sortBy") || "";
+    const initialSearch = urlParams.get("search") || "";
+
+    if (genreSelect && initialGenre) genreSelect.value = initialGenre;
+    if (platformSelect && initialPlatform) platformSelect.value = initialPlatform;
+    if (sortFilter && initialSort) sortFilter.value = initialSort;
+    if (headerSearch && initialSearch) headerSearch.value = initialSearch;
 
     if (priceSlider && urlParams.has("maxPrice")) {
         const val = urlParams.get("maxPrice");
@@ -38,14 +45,17 @@ document.addEventListener("DOMContentLoaded", () => {
         currentPage = page;
         gamesGrid.innerHTML = `<div class="loading-spinner">Loading games...</div>`;
 
-        const currentGenre = genreSelect ? genreSelect.value : "all";
+        // Use dropdown value if selected, otherwise fall back to initial URL parameter safely
+        const currentGenre = (genreSelect && genreSelect.value) ? genreSelect.value : initialGenre;
+        const currentPlatform = (platformSelect && platformSelect.value) ? platformSelect.value : initialPlatform;
         const currentMaxPrice = priceSlider ? priceSlider.value : "100";
-        const currentSort = sortFilter ? sortFilter.value : "";
-        const currentSearch = headerSearch ? headerSearch.value.trim() : "";
+        const currentSort = (sortFilter && sortFilter.value) ? sortFilter.value : initialSort;
+        const currentSearch = (headerSearch && headerSearch.value.trim()) ? headerSearch.value.trim() : initialSearch;
 
         const params = new URLSearchParams();
         if (currentSearch) params.set("search", currentSearch);
-        if (currentGenre && currentGenre !== "all") params.set("genre", currentGenre);
+        if (currentGenre && currentGenre !== "all" && currentGenre !== "") params.set("genre", currentGenre);
+        if (currentPlatform && currentPlatform !== "all" && currentPlatform !== "") params.set("platform", currentPlatform);
         if (currentMaxPrice && parseFloat(currentMaxPrice) < 100) params.set("maxPrice", currentMaxPrice);
         if (currentSort) params.set("sortBy", currentSort);
         if (currentPage > 1) params.set("page", currentPage);
@@ -60,6 +70,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const fetchParams = new URLSearchParams({
             search: currentSearch,
             genre: currentGenre,
+            platform: currentPlatform,
             maxPrice: currentMaxPrice,
             sortBy: currentSort,
             page: currentPage
@@ -114,7 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         <h3 class="card-title">${game.title}</h3>
                         <span class="card-genre">${game.genres}</span>
                         <div class="card-footer">
-                            <span class="card-rating">★ ${game.rating}</span>
+                            <span class="card-rating price-active">${game.rating}</span>
                             <span class="card-price price-active">${game.price}</span>
                         </div>
                     </div>
@@ -132,11 +143,11 @@ document.addEventListener("DOMContentLoaded", () => {
             const val = e.target.value;
             priceDisplay.textContent = val >= 100 ? "$100+" : `$${val}`;
         });
-        // Trigger fetch when price slider sliding finishes
         priceSlider.addEventListener("change", () => fetchGames(1));
     }
 
     if (genreSelect) genreSelect.addEventListener("change", () => fetchGames(1));
+    if (platformSelect) platformSelect.addEventListener("change", () => fetchGames(1));
     if (sortFilter) sortFilter.addEventListener("change", () => fetchGames(1));
 
     let searchDebounce;
@@ -166,7 +177,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (resetBtn) {
         resetBtn.addEventListener("click", () => {
-            if (genreSelect) genreSelect.value = "all";
+            if (genreSelect) genreSelect.value = "";
+            if (platformSelect) platformSelect.value = "";
             if (priceSlider) {
                 priceSlider.value = 100;
                 priceDisplay.textContent = "$100+";
@@ -180,7 +192,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // Handle browser back/forward buttons smoothly
     window.addEventListener("popstate", () => {
         const params = new URLSearchParams(window.location.search);
-        if (genreSelect) genreSelect.value = params.get("genre") || "all";
+        if (genreSelect) genreSelect.value = params.get("genre") || "";
+        if (platformSelect) platformSelect.value = params.get("platform") || "";
         if (sortFilter) sortFilter.value = params.get("sortBy") || "";
         if (headerSearch) headerSearch.value = params.get("search") || "";
         if (priceSlider) {

@@ -3,96 +3,146 @@ const dealManager = require('../managers/dealManager');
 
 async function getGames(req, res) {
     try {
-        const { search, genre, platform, sortBy, page = 1 } = req.query;
+        const { search, genre, platform, maxPrice, sortBy, page = 1 } = req.query;
         const pageNum = parseInt(page, 10) || 1;
         const limitNum = 24;
 
-        const rawgApiKey = process.env.RAWG_API_KEY;
-        if (!rawgApiKey) {
-            return res.status(500).json({ error: "RAWG API key is missing in environment variables." });
-        }
+        // Build MongoDB query filters
+        const query = {};
 
-        const apiUrl = new URL("https://api.rawg.io/api/games");
-        apiUrl.searchParams.set("key", rawgApiKey);
-        apiUrl.searchParams.set("page", String(pageNum));
-        apiUrl.searchParams.set("page_size", String(limitNum));
-
-        // Filter by title search
+        // 1. Title Search
         if (search) {
-            apiUrl.searchParams.set("search", search);
+            query.title = { $regex: search, $options: 'i' };
         }
 
-        // Filter by genre slug (e.g., 'action', 'role-playing-games-rpg', 'indie')
-        if (genre && genre !== "all") {
-            apiUrl.searchParams.set("genres", genre);
+        // 2. Genre Filter (handling array elements in DB)
+        if (genre && genre !== "all" && genre !== "All Genres") {
+            query.genres = { $regex: genre, $options: 'i' };
         }
 
-        // Filter by parent platform (e.g., 4 for PC, 1 for PlayStation, 2 for Xbox, 7 for Nintendo)
-        if (platform && platform !== "all") {
-            apiUrl.searchParams.set("parent_platforms", platform);
+        // 3. Platform Filter (handling array elements in DB)
+        if (platform && platform !== "all" && platform !== "All Platforms") {
+            query.platforms = { $regex: platform, $options: 'i' };
         }
 
-        // Apply RAWG ordering parameters
+        // 4. Price Slider Filter (using lowestRegularPriceUSD from DB)
+        if (maxPrice && !isNaN(maxPrice)) {
+            const priceVal = parseFloat(maxPrice);
+            if (priceVal < 100) {
+                query.lowestRegularPriceUSD = { $lte: priceVal };
+            }
+        }
+
+        // 5. Realistic Sorting based on your database schema
+        let sortCriteria = { releaseDateUnixTimestamp: -1 }; // Default: Newest releases
         if (sortBy) {
-            switch (sortBy) {
+            switch (sortBy.toLowerCase()) {
+                case "-rating":
                 case "rating":
-                    apiUrl.searchParams.set("ordering", "-rating");
+                case "discount":
+                    sortCriteria = { highestDiscountPercent: -1 };
                     break;
+                case "-released":
                 case "released":
-                    apiUrl.searchParams.set("ordering", "-released");
+                case "release date":
+                    sortCriteria = { releaseDateUnixTimestamp: -1 };
                     break;
+                case "lowest price":
+                case "price":
+                    sortCriteria = { lowestRegularPriceUSD: 1 };
+                    break;
+                case "title":
                 case "name":
-                    apiUrl.searchParams.set("ordering", "name");
+                    sortCriteria = { title: 1 };
                     break;
+                case "-added":
                 case "popularity":
                 default:
-                    apiUrl.searchParams.set("ordering", "-added");
+                    sortCriteria = { releaseDateUnixTimestamp: -1 };
                     break;
             }
-        } else {
-            apiUrl.searchParams.set("ordering", "-added"); // Default to most added/popular
         }
 
-        const response = await fetch(apiUrl, { signal: AbortSignal.timeout(15000) });
-        if (!response.ok) throw new Error(`RAWG API error: ${response.statusText}`);
+        // Fetch paginated games directly from MongoDB with full pagination (no limits)
+        const { games, totalMatches } = await gameManager.getFilteredGames({
+            query,
+            sortCriteria,
+            pageNum,
+            limitNum
+        });
 
-        const data = await response.json();
-        const totalMatches = data.count || 0; // Live total count matching active filters
         const dynamicTotalPages = Math.max(1, Math.ceil(totalMatches / limitNum));
 
-        const mappedGames = (data.results || []).map(game => {
-            // Extract primary genre names
-            const genreList = game.genres && game.genres.length > 0
-                ? game.genres.map(g => g.name).slice(0, 2).join(" / ")
-                : "Digital";
+        // Dynamically fetch the live best deal price for the 24 games on the current page
+        const gamesWithDeals = await Promise.all(
+            (games || []).map(async (game) => {
+                const gameId = game._id || game.id;
+                let bestDealPrice = null;
 
-            // Extract main platform names
-            const platformList = game.parent_platforms && game.parent_platforms.length > 0
-                ? game.parent_platforms.map(p => p.platform.name).slice(0, 3).join(", ")
-                : "PC / Console";
+                try {
+                    const dealsForGame = await dealManager.getDealsForGame(gameId);
+                    if (dealsForGame && dealsForGame.length > 0) {
+                        const validPrices = dealsForGame
+                            .map(d => d.deal && d.deal.discountedPriceUSD != null ? Number(d.deal.discountedPriceUSD) : null)
+                            .filter(p => p != null && !isNaN(p));
+
+                        if (validPrices.length > 0) {
+                            bestDealPrice = Math.min(...validPrices);
+                        }
+                    }
+                } catch (e) {
+                    // Fallback silently if deal lookup fails
+                }
+
+                return {
+                    ...game,
+                    effectiveDisplayPrice: bestDealPrice != null ? bestDealPrice : game.lowestRegularPriceUSD
+                };
+            })
+        );
+
+        const mappedGames = gamesWithDeals.map(game => {
+
+            // console.log(`[DEBUG] Game: "${game.title || game.name}" | lowestRegularPriceUSD:`, game.lowestRegularPriceUSD);
+            const genreList = Array.isArray(game.genres) && game.genres.length > 0
+                ? game.genres.join(", ")
+                : (game.genres || "Digital");
+
+            const platformList = Array.isArray(game.platforms) && game.platforms.length > 0
+                ? game.platforms.join(", ")
+                : (game.platforms || "PC / Console");
+
+            const releaseYear = game.releaseDateUnixTimestamp
+                ? new Date(game.releaseDateUnixTimestamp * 1000).getFullYear()
+                : (game.released ? String(game.released).split("-")[0] : "TBA");
+
+            const displayPrice = game.effectiveDisplayPrice != null
+                ? `$${Number(game.effectiveDisplayPrice).toFixed(2)}`
+                : "View Deals";
 
             return {
-                id: game.id,
-                title: game.name,
-                thumbnail: game.background_image || "/css/placeholder.jpg",
+                id: game._id || game.id,
+                title: game.title || game.name,
+                thumbnail: game.igdbCoverURL || game.thumbnail || game.background_image || "/css/placeholder.jpg",
                 genres: genreList,
                 platforms: platformList,
-                rating: game.rating ? game.rating.toFixed(1) : "N/A",
-                released: game.released ? game.released.split("-")[0] : "TBA",
-                price: "View Deals" // RAWG covers catalog metadata; pricing can link to CheapShark deal search
+                rating: displayPrice, // Live sale price on bottom left
+                released: releaseYear,
+                price: "View Deals"   // "View Deals" on bottom right
             };
         });
 
         res.json({
             games: mappedGames,
             page: pageNum,
-            totalGames: totalMatches,
+            totalGames: totalMatches, // Full database count (~357+ games)
             totalPages: dynamicTotalPages,
             hasMore: pageNum < dynamicTotalPages
         });
+
     } catch (error) {
-        console.error("RAWG Browse API Error:", error.message);
-        res.status(502).json({ error: "Unable to load games from RAWG." });
+        console.error("Database Browse Error:", error.message);
+        res.status(502).json({ error: "Unable to load games from the database." });
     }
 }
 
@@ -131,7 +181,7 @@ async function getGamesByGenre(req, res) {
     } catch (error) {
         console.error('Error fetching games by genre:', error);
         res.status(500).json({ error: 'Internal Server Error' });
-    }  
+    }
 }
 
 async function getGamesByPlatform(req, res) {
@@ -156,11 +206,23 @@ async function getGamesByIsoCountryCode(req, res) {
     }
 }
 
+async function getFilterOptions(req, res) {
+    try {
+        const genres = await gameManager.getDistinctGenres();
+        const platforms = await gameManager.getDistinctPlatforms();
+        res.json({ genres, platforms });
+    } catch (error) {
+        console.error("Error fetching filter options:", error.message);
+        res.status(500).json({ error: "Unable to load filter options." });
+    }
+}
+
 module.exports = {
     getGames,
     getGameById,
     getGamesByTitle,
     getGamesByGenre,
     getGamesByPlatform,
-    getGamesByIsoCountryCode
+    getGamesByIsoCountryCode,
+    getFilterOptions
 };

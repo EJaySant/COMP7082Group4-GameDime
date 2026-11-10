@@ -60,7 +60,7 @@ app.get('/logout', (req, res) => {
 app.get("/", async (req, res) => {
     res.render("home", {
         // discoverTabs: dealController.getDiscoverTabs(),
-        categoryCards: dealController.getCategoryCards(), 
+        categoryCards: dealController.getCategoryCards(),
         carouselCategories: dealController.getCategoryCount(),
         deals: await dealController.getDeals()
     });
@@ -78,6 +78,8 @@ app.get("/wishlist", (req, res) => {
 app.get("/browse", (req, res) => {
     res.render("browse");
 });
+
+app.get("/api/filter-options", gameController.getFilterOptions);
 
 app.get("/api/games", async (req, res) => {
     try {
@@ -233,7 +235,7 @@ app.get("*dummy", (req, res) => {
 //         if (!searchRes.ok) {
 //             throw new Error(`ITAD Search failed with status ${searchRes.status}`);
 //         }
-            
+
 //         const searchResults = await searchRes.json();
 //         if (!searchResults || searchResults.length === 0) {
 //             return res.json([]);

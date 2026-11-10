@@ -1,17 +1,18 @@
 class Game {
     constructor(
         {
-            id, 
-            title, 
-            genres, 
-            lowestRegularPriceUSD, 
-            lrpStorefrontID, 
-            highestDiscountPercent, 
-            hdpStorefrontID, 
+            id,
+            title,
+            genres,
+            lowestRegularPriceUSD,
+            lowestDiscountedPriceUSD,
+            lrpStorefrontID,
+            highestDiscountPercent,
+            hdpStorefrontID,
             description,
             companies,
-            platforms, 
-            isoCountryCodes, 
+            platforms,
+            isoCountryCodes,
             releaseDateUnixTimestamp,
             igdbGameID,
             igdbCoverURL,
@@ -22,6 +23,7 @@ class Game {
         this.title = title || null;
         this.genres = genres || [];
         this.lowestRegularPriceUSD = lowestRegularPriceUSD ?? null;
+        this.lowestDiscountedPriceUSD = lowestDiscountedPriceUSD ?? null; // <--- Add this
         this.lrpStorefrontID = lrpStorefrontID || null;
         this.highestDiscountPercent = highestDiscountPercent || 0;
         this.hdpStorefrontID = hdpStorefrontID || null;
@@ -42,7 +44,7 @@ class Game {
     get coverURL() {
         return this.igdbCoverURL;
     }
-    
+
     get releaseDate() {
         return this.releaseDateUnixTimestamp ? new Date(this.releaseDateUnixTimestamp * 1000) : null;
     }

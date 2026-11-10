@@ -10,93 +10,121 @@
 
 <body class="bg-dark text-light">
 
-    <!-- Navigation Header -->
-    <header class="navbar">
-        <div class="logo"><strong>G</strong> GameDime</div>
-        <nav>
-            <a href="/">Home</a>
-            <a href="/browse" class="active">Browse Games</a>
-            <a href="/wishlist">Wishlist</a>
-        </nav>
-        <div class="search-bar">
-            <input type="text" id="headerSearch" placeholder="Search games...">
-        </div>
-    </header>
+    <!-- Shared Header/Navbar Template from Home -->
+    <%- include("templates/header", { scripts: ["/js/browse.js"] }) %>
 
-    <div class="browse-container">
-        <!-- Filter Sidebar (PlayStation Store Style) -->
-        <aside class="filter-sidebar">
-            <h3>Filters</h3>
+        <div class="browse-container">
+            <!-- Filter Sidebar (PlayStation Store Style) -->
+            <aside class="filter-sidebar">
+                <h3>Filters</h3>
 
-            <!-- Category/Genre -->
-            <div class="filter-group">
-                <label for="genreFilter">Genre</label>
-                <select id="genreFilter">
-                    <option value="">All Genres</option>
-                    <option value="action">Action</option>
-                    <option value="role-playing-games-rpg">RPG</option>
-                    <option value="shooter">Shooter</option>
-                    <option value="adventure">Adventure</option>
-                    <option value="strategy">Strategy</option>
-                    <option value="indie">Indie</option>
-                </select>
-            </div>
-
-            <!-- Platform -->
-            <div class="filter-group">
-                <label for="platformFilter">Platform</label>
-                <select id="platformFilter">
-                    <option value="">All Platforms</option>
-                    <option value="4">PC</option>
-                    <option value="187">PlayStation 5</option>
-                    <option value="186">Xbox Series X</option>
-                    <option value="7">Nintendo Switch</option>
-                </select>
-            </div>
-
-            <!-- Price Range Slider -->
-            <div class="filter-group">
-                <div class="filter-header">
-                    <label>Max Price</label>
-                    <span id="priceDisplay">$100+</span>
+                <!-- Category/Genre -->
+                <div class="filter-group">
+                    <label for="genreFilter">Genre</label>
+                    <select id="genreFilter">
+                        <option value="">All Genres</option>
+                        <option value="action">Action</option>
+                        <option value="role-playing-games-rpg">RPG</option>
+                        <option value="shooter">Shooter</option>
+                        <option value="adventure">Adventure</option>
+                        <option value="strategy">Strategy</option>
+                        <option value="indie">Indie</option>
+                    </select>
                 </div>
-                <input type="range" id="priceSlider" min="0" max="100" step="5" value="100">
-            </div>
 
-            <!-- Sorting -->
-            <div class="filter-group">
-                <label for="sortFilter">Sort By</label>
-                <select id="sortFilter">
-                    <option value="-added">Popularity</option>
-                    <option value="-released">Release Date</option>
-                    <option value="-rating">Rating</option>
-                </select>
-            </div>
+                <!-- Platform -->
+                <div class="filter-group">
+                    <label for="platformFilter">Platform</label>
+                    <select id="platformFilter">
+                        <option value="">All Platforms</option>
+                        <option value="4">PC</option>
+                        <option value="187">PlayStation 5</option>
+                        <option value="186">Xbox Series X</option>
+                        <option value="7">Nintendo Switch</option>
+                    </select>
+                </div>
 
-            <button id="resetFilters" class="btn-reset">Reset Filters</button>
-        </aside>
+                <!-- Price Range Slider -->
+                <div class="filter-group">
+                    <div class="filter-header">
+                        <label>Max Price</label>
+                        <span id="priceDisplay">$100+</span>
+                    </div>
+                    <input type="range" id="priceSlider" min="0" max="100" step="5" value="100">
+                </div>
 
-        <!-- Main Content Area (Steam Store Cards Grid) -->
-        <main class="browse-content">
-            <div class="content-header">
-                <h2>Browse Games</h2>
-                <span id="resultsCount">Loading...</span>
-            </div>
+                <!-- Sorting -->
+                <div class="filter-group">
+                    <label for="sortFilter">Sort By</label>
+                    <select id="sortFilter">
+                        <option value="-added">Popularity</option>
+                        <option value="-released">Release Date</option>
+                        <option value="-rating">Rating</option>
+                        <option value="lowest price">Lowest Price</option>
+                        <option value="title">Name (A-Z)</option>
+                    </select>
+                </div>
 
-            <div id="gamesGrid" class="games-grid">
-                <!-- Game cards populate here dynamically -->
-            </div>
+                <button id="resetFilters" class="btn-reset">Reset Filters</button>
+            </aside>
 
-            <!-- Pagination Controls -->
-            <div class="pagination-container" id="paginationContainer">
-                <button id="prevPage" class="btn-page" disabled>Previous</button>
-                <span id="pageIndicator">Page 1</span>
-                <button id="nextPage" class="btn-page">Next</button>
-            </div>
-        </main>
-    </div>
+            <!-- Main Content Area (Steam Store Cards Grid) -->
+            <main class="browse-content">
+                <div class="content-header">
+                    <h2>Browse Games</h2>
+                    <span id="resultsCount">Loading...</span>
+                </div>
 
-    <script src="/js/browse.js"></script>
+                <div id="gamesGrid" class="games-grid">
+                    <!-- Game cards populate here dynamically -->
+                </div>
+
+                <!-- Pagination Controls -->
+                <div class="pagination-container" id="paginationContainer">
+                    <button id="prevPage" class="btn-page" disabled>Previous</button>
+                    <span id="pageIndicator">Page 1</span>
+                    <button id="nextPage" class="btn-page">Next</button>
+                </div>
+            </main>
+        </div>
+
+        <script>
+            // Fetch dynamic database filter options on page load
+            document.addEventListener("DOMContentLoaded", async () => {
+                try {
+                    const response = await fetch("/api/filter-options");
+                    if (!response.ok) throw new Error("Failed to load filter options");
+
+                    const data = await response.json();
+
+                    // Populate Genre Dropdown
+                    const genreSelect = document.getElementById("genreFilter");
+                    if (genreSelect && data.genres) {
+                        genreSelect.innerHTML = '<option value="">All Genres</option>';
+                        data.genres.forEach(genre => {
+                            const option = document.createElement("option");
+                            option.value = genre;
+                            option.textContent = genre;
+                            genreSelect.appendChild(option);
+                        });
+                    }
+
+                    // Populate Platform Dropdown
+                    const platformSelect = document.getElementById("platformFilter");
+                    if (platformSelect && data.platforms) {
+                        platformSelect.innerHTML = '<option value="">All Platforms</option>';
+                        data.platforms.forEach(platform => {
+                            const option = document.createElement("option");
+                            option.value = platform;
+                            option.textContent = platform;
+                            platformSelect.appendChild(option);
+                        });
+                    }
+                } catch (error) {
+                    console.error("Error populating dynamic filters:", error);
+                }
+            });
+        </script>
 </body>
 
 </html>
