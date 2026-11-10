@@ -15,7 +15,10 @@ async function insert(deal) {
         discountPercent: deal.discountPercent,
         cheapSharkDealID: deal.cheapSharkDealID,
         cheapSharkStorefrontID: deal.cheapSharkStorefrontID,
-        cheapSharkThumbnailURL: deal.cheapSharkThumbnailURL
+        cheapSharkThumbnailURL: deal.cheapSharkThumbnailURL,
+        itadGameID: deal.itadGameID,
+        itadDealID: deal.itadDealID,
+        dealUrl: deal.dealUrl
     };
     const result = await dealCollection.insertOne(dealDocument);
     deal.id = result.insertedId;
@@ -32,7 +35,10 @@ async function update(deal) {
         discountPercent: deal.discountPercent,
         cheapSharkDealID: deal.cheapSharkDealID,
         cheapSharkStorefrontID: deal.cheapSharkStorefrontID,
-        cheapSharkThumbnailURL: deal.cheapSharkThumbnailURL
+        cheapSharkThumbnailURL: deal.cheapSharkThumbnailURL,
+        itadGameID: deal.itadGameID,
+        itadDealID: deal.itadDealID,
+        dealUrl: deal.dealUrl
     };
     const result = await dealCollection.updateOne({ _id: deal.id }, { $set: dealDocument });
     console.log(`Updated ${result.modifiedCount} document(s)`);
@@ -104,6 +110,45 @@ async function findByMinMaxDiscountedPriceUSD(min, max) {
     }));
 }
 
+async function removeDuplicateDeals() {
+    const dealCollection = database.db(mongodbDatabase).collection("Deal");
+
+    try {
+        const duplicates = await dealCollection.aggregate([
+            {
+                $group: {
+                    _id: { gameID: "$gameID", storefrontID: "$storefrontID" },
+                    count: { $sum: 1 },
+                    docs: { $push: "$_id" }
+                }
+            },
+            {
+                $match: {
+                    count: { $gt: 1 }
+                }
+            }
+        ]).toArray();
+
+        let totalRemoved = 0;
+
+        for (const group of duplicates) {
+            const sortedDocs = group.docs.sort(); 
+            
+            const keepId = sortedDocs.pop(); 
+            const duplicateIds = sortedDocs;
+
+            if (duplicateIds.length > 0) {
+                const result = await dealCollection.deleteMany({
+                    _id: { $in: duplicateIds }
+                });
+                totalRemoved += result.deletedCount;
+            }
+        }
+    } catch (error) {
+        console.error("Error cleaning up duplicate deals:", error);
+    }
+}
+
 module.exports = {
     insert,
     update,
@@ -113,5 +158,6 @@ module.exports = {
     findById,
     findByGameId,
     findByStorefrontId,
-    findByMinMaxDiscountedPriceUSD
+    findByMinMaxDiscountedPriceUSD,
+    removeDuplicateDeals
 };

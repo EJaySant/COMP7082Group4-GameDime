@@ -15,6 +15,15 @@ async function scanStorefronts() {
             await storefrontRepository.insert(storefront);
         }
     }
+
+    const hasMicrosoftStorefront = existingStorefront.some(s => s.name.toLowerCase().includes("microsoft"));
+    if (!hasMicrosoftStorefront) {
+        const microsoftStorefront = new Storefront({
+            name: "Microsoft Store",
+            cheapSharkStorefrontID: null
+        });
+        await storefrontRepository.insert(microsoftStorefront);
+    }
 }
 
 async function fetchCheapSharkStorefronts() {

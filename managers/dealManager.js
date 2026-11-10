@@ -12,10 +12,12 @@ const CHEAP_SHARK_PAGE_SIZE = 60;
 
 async function scanDeals() {
     await storefrontManager.scanStorefronts();
-
-    const dealData = await fetchCheapSharkDeals();
+    
+    const cheapSharkDealData = await fetchCheapSharkDeals() || [];
+    const itadDealData = await fetchITADDeals();
+    const dealData = [...cheapSharkDealData, ...itadDealData];
     if (dealData == null) {
-        throw new Error("Could not retrieve deals from CheapShark API");
+        throw new Error("Could not retrieve deals from CheapShark API or ITAD API");
     }
 
     const storefronts = await storefrontManager.getAllStorefronts();
@@ -28,7 +30,14 @@ async function scanDeals() {
         }
 
         let game = games[0];
-        const storefront = storefronts.find(s => s.cheapSharkStorefrontID === data.cheapSharkStorefrontID);
+
+        const storefront = storefronts.find(s => {
+            if (data.cheapSharkStorefrontID) {
+                return (s.cheapSharkStorefrontID === data.cheapSharkStorefrontID);
+            }
+            return s.name.toLowerCase().includes("microsoft");
+        });
+    
         if (!storefront) {
             console.warn(`Storefront not found for deal: ${data.title}`);
             continue;
@@ -62,6 +71,7 @@ async function scanDeals() {
         }
 
         game.cheapSharkGameID = data.cheapSharkGameID;
+        game.itadGameID = data.itadGameID;
 
         await gameManager.updateGame(game);
 
@@ -70,7 +80,7 @@ async function scanDeals() {
 
         const existingDeals = await dealRepository.findByGameId(data.gameID);
         const existingDeal = existingDeals.find(
-            existing => existing.storefrontID === data.storefrontID
+            existing => String(existing.storefrontID) === String(data.storefrontID)
         );
 
         if (existingDeal) {
@@ -128,6 +138,7 @@ async function fetchCheapSharkDeals() {
                 cheapSharkDealID: dealData.dealID,
                 cheapSharkStorefrontID: dealData.storeID,
                 cheapSharkThumbnailURL: dealData.thumb,
+                dealURL: dealData.dealID ? getCheapSharkDealRedirectUrl(dealData.dealID) : null
             })));
 
             const totalPageCount = Number(
@@ -152,6 +163,91 @@ async function fetchCheapSharkDeals() {
         console.error('Error fetching deals from CheapShark:', error);
         return null;
     }
+}
+
+async function fetchITADDeals() {
+    const itadApiKey = process.env.ITAD_API_KEY;
+    if (!itadApiKey) {
+        console.error("ITAD_API_KEY is missing in environment variables.");
+        return [];
+    }
+
+    const testTitles = [
+        "Halo: The Master Chief Collection",
+        "Forza Horizon 5",
+        "Gears of War 4",
+        "Minecraft",
+        "Sea of Thieves"
+    ];
+
+    const headers = { 
+        "User-Agent": "GameDime/1.0",
+        "Content-Type": "application/json"
+    };
+
+    const dealData = [];
+
+    for (const title of testTitles) {
+        try {
+            const searchUrl = new URL("https://api.isthereanydeal.com/games/search/v1");
+            searchUrl.searchParams.set("key", itadApiKey);
+            searchUrl.searchParams.set("title", title);
+
+            const searchRes = await fetch(searchUrl, { headers, signal: AbortSignal.timeout(8000) });
+            if (!searchRes.ok)  {
+                continue;
+            }
+
+            const searchResults = await searchRes.json();
+            if (!searchResults || searchResults.length === 0) {
+                continue;
+            }
+
+            const gameId = searchResults[0].id;
+            const gameTitle = searchResults[0].title;
+
+            const pricesUrl = new URL("https://api.isthereanydeal.com/games/prices/v3");
+            pricesUrl.searchParams.set("key", itadApiKey);
+
+            const pricesRes = await fetch(pricesUrl, {
+                method: "POST",
+                headers,
+                body: JSON.stringify([gameId]),
+                signal: AbortSignal.timeout(8000)
+            });
+
+            if (!pricesRes.ok) {
+                continue;
+            }
+
+            const pricesData = await pricesRes.json();
+            const gamePrices = pricesData[0] || null;
+
+            if (!gamePrices || !gamePrices.deals || gamePrices.deals.length === 0) {
+                continue;
+            }
+            
+            const msDeal = gamePrices.deals.find(d => d.shop === "microsoft") || gamePrices.deals[0];
+            if (!msDeal) {
+                continue;
+            }
+            dealData.push({
+                title: gameTitle,
+                regularPriceUSD: msDeal.regular?.amount || msDeal.price?.amount || 0,
+                discountedPriceUSD: msDeal.price?.amount || 0,
+                discountPercent: msDeal.cut || 0,
+                releaseDateUNIXTimestamp: null,
+                itadGameID: gameId,
+                itadDealID: msDeal.dealID || null,
+                storefrontName: "Microsoft Store",
+                dealUrl: msDeal.url || null
+            });
+        } catch (err) {
+            console.error(`Error in fetchITADDeals for ${title}:`, err.message);
+        }
+    }
+
+    return dealData;
 }
 
 async function insertDeal(deal) {
@@ -242,9 +338,8 @@ async function getDiscoverDeals(tab, pageSize = 100) {
                 storeID: storefront ? storefront.cheapSharkStorefrontID : null,
                 storeName: storefront ? storefront.name : 'Store',
                 dealID: deal.cheapSharkDealID,
-                dealUrl: deal.cheapSharkDealID
-                    ? getCheapSharkDealRedirectUrl(deal.cheapSharkDealID)
-                    : null
+                dealUrl: deal.dealURL || 
+                    (deal.cheapSharkDealID ? getCheapSharkDealRedirectUrl(deal.cheapSharkDealID) : null)
             };
         })
         .filter(Boolean);
