@@ -24,7 +24,8 @@ class UserManager {
         const userData = {
             username: newUserDTO.username,
             email: newUserDTO.email, // Kept accessible for future email notifications
-            hashedPassword: hashedPassword
+            hashedPassword: hashedPassword,
+            wishlist: []
         };
         return await userRepository.createUser(userData);
     }

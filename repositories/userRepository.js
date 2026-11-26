@@ -8,6 +8,10 @@ const userCollection = database.db(mongodbDatabase).collection("User");
 
 // the logs are good for now while we test, but should be removed later
 
+function toObjectId(userId) {
+    return typeof userId === "string" ? new ObjectId(userId) : userId;
+}
+
 async function createUser(userData) {
     const result = await userCollection.insertOne(userData);
     userData.id = result.insertedId;
@@ -38,8 +42,46 @@ async function findById(userId) {
     }
 }
 
+async function getWishlistByUserId(userId) {
+    const objectId = toObjectId(userId);
+    const user = await userCollection.findOne(
+        { _id: objectId },
+        { projection: { wishlist: 1 } }
+    );
+    return user && Array.isArray(user.wishlist) ? user.wishlist : [];
+}
+
+async function isGameInWishlist(userId, gameId) {
+    const objectId = toObjectId(userId);
+    const match = await userCollection.findOne(
+        { _id: objectId, "wishlist.id": String(gameId) },
+        { projection: { _id: 1 } }
+    );
+    return Boolean(match);
+}
+
+async function addWishlistItem(userId, gameItem) {
+    const objectId = toObjectId(userId);
+    await userCollection.updateOne(
+        { _id: objectId },
+        { $push: { wishlist: gameItem } }
+    );
+}
+
+async function removeWishlistItem(userId, gameId) {
+    const objectId = toObjectId(userId);
+    await userCollection.updateOne(
+        { _id: objectId },
+        { $pull: { wishlist: { id: String(gameId) } } }
+    );
+}
+
 module.exports = {
     createUser,
     findByEmail,
-    findById
+    findById,
+    getWishlistByUserId,
+    isGameInWishlist,
+    addWishlistItem,
+    removeWishlistItem
 };
