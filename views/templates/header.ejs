@@ -1,22 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Discover games and compare prices with GameDime.">
     <title>GameDime — Find Your Next Game for Less</title>
     <link rel="stylesheet" href="/css/style.css">
-    <% if (typeof styles !== 'undefined') { %>
-        <% styles.forEach(style => { %>
+    <% if (typeof styles !=='undefined' ) { %>
+        <% styles.forEach(style=> { %>
             <link rel="stylesheet" href="<%= style %>">
-        <% }); %>
-    <% } %>
-    <% if (typeof scripts !== 'undefined') { %>
-        <% scripts.forEach(script => { %>
-            <script src="<%= script %>" defer></script>
-        <% }); %>
-    <% } %>
+            <% }); %>
+                <% } %>
+                    <% if (typeof scripts !=='undefined' ) { %>
+                        <% scripts.forEach(script=> { %>
+                            <script src="<%= script %>" defer></script>
+                            <% }); %>
+                                <% } %>
 </head>
+
 <body>
     <header class="navbar">
         <a class="brand" href="/" aria-label="GameDime home">
@@ -27,28 +29,22 @@
         <nav class="main-nav" aria-label="Main navigation">
             <a class="nav-link" href="/">Home</a>
             <a class="nav-link" href="/browse">Browse Games</a>
-            <a class="nav-link" href="/browse?sortBy=popularity">Deals</a>
             <a class="nav-link" href="/wishlist">Wishlist</a>
         </nav>
 
         <form class="search-form" id="search-form" action="/browse" method="GET" role="search">
-            <input
-                type="search"
-                name="search"
-                id="search-input"
-                placeholder="Search games..."
-                aria-label="Search games"
-            >
+            <input type="search" name="search" id="search-input" placeholder="Search games..."
+                aria-label="Search games">
             <button type="submit" aria-label="Submit search">⌕</button>
         </form>
 
         <div class="auth-nav">
-            <% if (typeof username !== 'undefined' && username) { %>
+            <% if (typeof username !=='undefined' && username) { %>
                 <span class="welcome-user">Welcome, <%= username %></span>
                 <a class="nav-link logout-btn" href="/logout">Logout</a>
-            <% } else { %>
-                <a class="nav-link" href="/login">Login</a>
-                <a class="nav-link register-btn" href="/register">Register</a>
-            <% } %>
+                <% } else { %>
+                    <a class="nav-link" href="/login">Login</a>
+                    <a class="nav-link register-btn" href="/register">Register</a>
+                    <% } %>
         </div>
     </header>

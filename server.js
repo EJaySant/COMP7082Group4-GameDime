@@ -57,12 +57,17 @@ app.get('/logout', (req, res) => {
 // dealManager.scanDealsPeriodicallyHours(24);
 
 // Homepage.
+// Homepage.
 app.get("/", async (req, res) => {
+    const [categoryCards, deals] = await Promise.all([
+        dealController.getCategoryCards(),
+        dealController.getDeals()
+    ]);
+
     res.render("home", {
-        // discoverTabs: dealController.getDiscoverTabs(),
-        categoryCards: dealController.getCategoryCards(),
-        carouselCategories: dealController.getCategoryCount(),
-        deals: await dealController.getDeals()
+        categoryCards,
+        carouselCategories: categoryCards.length,
+        deals
     });
 });
 
@@ -110,7 +115,6 @@ app.get("/api/filter-options", gameController.getFilterOptions);
 //             return response.json();
 //         }
 
-//         // 1. Search for games by title.
 //         const searchUrl = new URL(
 //             "https://www.cheapshark.com/api/1.0/games"
 //         );
@@ -124,7 +128,6 @@ app.get("/api/filter-options", gameController.getFilterOptions);
 //             return res.json([]);
 //         }
 
-//         // 2. Look up all deals for these games in one request.
 //         const detailsUrl = new URL(
 //             "https://www.cheapshark.com/api/1.0/games"
 //         );
@@ -134,7 +137,6 @@ app.get("/api/filter-options", gameController.getFilterOptions);
 //             games.map(game => game.gameID).join(",")
 //         );
 
-//         // 3. Get the store ID-to-name mapping.
 //         const storesUrl = new URL(
 //             "https://www.cheapshark.com/api/1.0/stores"
 //         );
@@ -151,7 +153,6 @@ app.get("/api/filter-options", gameController.getFilterOptions);
 //             ])
 //         );
 
-//         // 4. Return each game with its cheapest available deal.
 //         const results = games.map(game => {
 //             const gameDetails = details[game.gameID];
 

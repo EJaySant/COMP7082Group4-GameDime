@@ -7,12 +7,11 @@ const cheapSharkBaseUrl = `https://www.cheapshark.com/api/1.0/`;
 const getCheapSharkDealRedirectUrl = dealID =>
     `https://www.cheapshark.com/redirect?dealID=${dealID}`;
 
-// CheapShark API returns a maximum of 60 deals per page
 const CHEAP_SHARK_PAGE_SIZE = 60;
 
 async function scanDeals() {
     await storefrontManager.scanStorefronts();
-    
+
     const cheapSharkDealData = await fetchCheapSharkDeals() || [];
     const itadDealData = await fetchITADDeals();
     const dealData = [...cheapSharkDealData, ...itadDealData];
@@ -37,7 +36,7 @@ async function scanDeals() {
             }
             return s.name.toLowerCase().includes("microsoft");
         });
-    
+
         if (!storefront) {
             console.warn(`Storefront not found for deal: ${data.title}`);
             continue;
@@ -50,7 +49,6 @@ async function scanDeals() {
             game = existingGames[0];
         }
 
-        // Evaluate the true lowest active price (taking sale price into account)
         const bestDealPrice = Math.min(
             parseFloat(data.regularPriceUSD),
             parseFloat(data.discountedPriceUSD)
@@ -180,7 +178,7 @@ async function fetchITADDeals() {
         "Sea of Thieves"
     ];
 
-    const headers = { 
+    const headers = {
         "User-Agent": "GameDime/1.0",
         "Content-Type": "application/json"
     };
@@ -194,7 +192,7 @@ async function fetchITADDeals() {
             searchUrl.searchParams.set("title", title);
 
             const searchRes = await fetch(searchUrl, { headers, signal: AbortSignal.timeout(8000) });
-            if (!searchRes.ok)  {
+            if (!searchRes.ok) {
                 continue;
             }
 
@@ -226,7 +224,7 @@ async function fetchITADDeals() {
             if (!gamePrices || !gamePrices.deals || gamePrices.deals.length === 0) {
                 continue;
             }
-            
+
             const msDeal = gamePrices.deals.find(d => d.shop === "microsoft") || gamePrices.deals[0];
             if (!msDeal) {
                 continue;
@@ -272,6 +270,10 @@ async function getDealById(id) {
 
 async function getDealsByGameId(gameId) {
     return await dealRepository.findByGameId(gameId);
+}
+
+async function getMinDiscountedPriceByGameIds(gameIds) {
+    return await dealRepository.findMinDiscountedPriceByGameIds(gameIds);
 }
 
 async function getDealsForGame(gameId) {
@@ -338,7 +340,7 @@ async function getDiscoverDeals(tab, pageSize = 100) {
                 storeID: storefront ? storefront.cheapSharkStorefrontID : null,
                 storeName: storefront ? storefront.name : 'Store',
                 dealID: deal.cheapSharkDealID,
-                dealUrl: deal.dealURL || 
+                dealUrl: deal.dealURL ||
                     (deal.cheapSharkDealID ? getCheapSharkDealRedirectUrl(deal.cheapSharkDealID) : null)
             };
         })
@@ -351,6 +353,21 @@ async function getDealsByStorefrontId(storefrontId) {
 
 async function getDealsByMinMaxPriceUSD(minPriceUSD, maxPriceUSD) {
     return await dealRepository.findByMinMaxDiscountedPriceUSD(minPriceUSD, maxPriceUSD);
+}
+
+function pickCheapestDeal(deals = []) {
+    return deals.reduce((best, current) => {
+        const currentDeal = current?.deal ?? current;
+        const currentPrice = Number(currentDeal?.discountedPriceUSD);
+        if (Number.isNaN(currentPrice)) return best;
+
+        if (!best) return currentDeal;
+        const bestPrice = Number(best.discountedPriceUSD);
+        if (Number.isNaN(bestPrice) || currentPrice < bestPrice) {
+            return currentDeal;
+        }
+        return best;
+    }, null);
 }
 
 module.exports = {
@@ -366,5 +383,7 @@ module.exports = {
     getDealsByPage,
     getDiscoverDeals,
     getDealsByStorefrontId,
-    getDealsByMinMaxPriceUSD
+    getMinDiscountedPriceByGameIds,
+    getDealsByMinMaxPriceUSD,
+    pickCheapestDeal
 };

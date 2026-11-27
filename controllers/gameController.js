@@ -1,40 +1,29 @@
 const gameManager = require('../managers/gameManager');
 const dealManager = require('../managers/dealManager');
 
+const CANDIDATE_FETCH_LIMIT = 2000;
+
 async function getGames(req, res) {
     try {
         const { search, genre, platform, maxPrice, sortBy, page = 1 } = req.query;
-        const pageNum = parseInt(page, 10) || 1;
+        const pageNum = Math.max(1, parseInt(page, 10) || 1);
         const limitNum = 24;
 
-        // Build MongoDB query filters
         const query = {};
 
-        // 1. Title Search
         if (search) {
             query.title = { $regex: search, $options: 'i' };
         }
 
-        // 2. Genre Filter (handling array elements in DB)
         if (genre && genre !== "all" && genre !== "All Genres") {
             query.genres = { $regex: genre, $options: 'i' };
         }
 
-        // 3. Platform Filter (handling array elements in DB)
         if (platform && platform !== "all" && platform !== "All Platforms") {
             query.platforms = { $regex: platform, $options: 'i' };
         }
 
-        // 4. Price Slider Filter (using lowestRegularPriceUSD from DB)
-        if (maxPrice && !isNaN(maxPrice)) {
-            const priceVal = parseFloat(maxPrice);
-            if (priceVal < 100) {
-                query.lowestRegularPriceUSD = { $lte: priceVal };
-            }
-        }
-
-        // 5. Realistic Sorting based on your database schema
-        let sortCriteria = { releaseDateUnixTimestamp: -1 }; // Default: Newest releases
+        let sortCriteria = { releaseDateUnixTimestamp: -1 };
         if (sortBy) {
             switch (sortBy.toLowerCase()) {
                 case "-rating":
@@ -63,47 +52,53 @@ async function getGames(req, res) {
             }
         }
 
-        // Fetch paginated games directly from MongoDB with full pagination (no limits)
+        const parsedMaxPrice = (maxPrice !== undefined && maxPrice !== "" && !Number.isNaN(Number(maxPrice)))
+            ? parseFloat(maxPrice)
+            : null;
+        const hasActivePriceFilter = parsedMaxPrice !== null && parsedMaxPrice < 100;
+
         const { games, totalMatches } = await gameManager.getFilteredGames({
             query,
             sortCriteria,
-            pageNum,
-            limitNum
+            pageNum: hasActivePriceFilter ? 1 : pageNum,
+            limitNum: hasActivePriceFilter ? CANDIDATE_FETCH_LIMIT : limitNum
         });
 
-        const dynamicTotalPages = Math.max(1, Math.ceil(totalMatches / limitNum));
+        const gameIds = (games || []).map(g => g._id || g.id).filter(Boolean);
+        let minDealPriceMap = new Map();
 
-        // Dynamically fetch the live best deal price for the 24 games on the current page
-        const gamesWithDeals = await Promise.all(
-            (games || []).map(async (game) => {
-                const gameId = game._id || game.id;
-                let bestDealPrice = null;
+        if (gameIds.length > 0 && typeof dealManager.getMinDiscountedPriceByGameIds === 'function') {
+            minDealPriceMap = await dealManager.getMinDiscountedPriceByGameIds(gameIds);
+        }
 
-                try {
-                    const dealsForGame = await dealManager.getDealsForGame(gameId);
-                    if (dealsForGame && dealsForGame.length > 0) {
-                        const validPrices = dealsForGame
-                            .map(d => d.deal && d.deal.discountedPriceUSD != null ? Number(d.deal.discountedPriceUSD) : null)
-                            .filter(p => p != null && !isNaN(p));
+        const gamesWithDeals = (games || []).map((game) => {
+            const idKey = String(game._id || game.id);
+            const dealMinPrice = minDealPriceMap.get(idKey);
+            const fallbackPrice = (game.lowestRegularPriceUSD != null && !Number.isNaN(Number(game.lowestRegularPriceUSD)))
+                ? Number(game.lowestRegularPriceUSD)
+                : null;
 
-                        if (validPrices.length > 0) {
-                            bestDealPrice = Math.min(...validPrices);
-                        }
-                    }
-                } catch (e) {
-                    // Fallback silently if deal lookup fails
-                }
+            const effectiveDisplayPrice = dealMinPrice !== undefined ? dealMinPrice : fallbackPrice;
 
-                return {
-                    ...game,
-                    effectiveDisplayPrice: bestDealPrice != null ? bestDealPrice : game.lowestRegularPriceUSD
-                };
-            })
-        );
+            return {
+                ...game,
+                effectiveDisplayPrice
+            };
+        });
 
-        const mappedGames = gamesWithDeals.map(game => {
+        const filteredGames = hasActivePriceFilter
+            ? gamesWithDeals.filter(g => g.effectiveDisplayPrice != null && g.effectiveDisplayPrice <= parsedMaxPrice)
+            : gamesWithDeals;
 
-            // console.log(`[DEBUG] Game: "${game.title || game.name}" | lowestRegularPriceUSD:`, game.lowestRegularPriceUSD);
+        const effectiveTotalGames = hasActivePriceFilter ? filteredGames.length : totalMatches;
+        const dynamicTotalPages = Math.max(1, Math.ceil(effectiveTotalGames / limitNum));
+        const safePage = Math.min(pageNum, dynamicTotalPages);
+
+        const pageGames = hasActivePriceFilter
+            ? filteredGames.slice((safePage - 1) * limitNum, safePage * limitNum)
+            : filteredGames;
+
+        const mappedGames = pageGames.map(game => {
             const genreList = Array.isArray(game.genres) && game.genres.length > 0
                 ? game.genres.join(", ")
                 : (game.genres || "Digital");
@@ -116,8 +111,16 @@ async function getGames(req, res) {
                 ? new Date(game.releaseDateUnixTimestamp * 1000).getFullYear()
                 : (game.released ? String(game.released).split("-")[0] : "TBA");
 
-            const displayPrice = game.effectiveDisplayPrice != null
-                ? `$${Number(game.effectiveDisplayPrice).toFixed(2)}`
+            const numericEffective = game.effectiveDisplayPrice != null
+                ? Number(game.effectiveDisplayPrice)
+                : null;
+            const numericRegular = (game.lowestRegularPriceUSD != null && !Number.isNaN(Number(game.lowestRegularPriceUSD)))
+                ? Number(game.lowestRegularPriceUSD)
+                : null;
+
+            const hasDiscount = numericEffective != null && numericRegular != null && numericRegular > numericEffective;
+            const displayPrice = numericEffective != null
+                ? `$${numericEffective.toFixed(2)}`
                 : "View Deals";
 
             return {
@@ -126,22 +129,21 @@ async function getGames(req, res) {
                 thumbnail: game.igdbCoverURL || game.thumbnail || game.background_image || "/css/placeholder.jpg",
                 genres: genreList,
                 platforms: platformList,
-                rating: displayPrice, // Live sale price on bottom left
+                rating: displayPrice,
+                regularPrice: hasDiscount ? `$${numericRegular.toFixed(2)}` : null,
                 released: releaseYear,
-                price: "View Deals"   // "View Deals" on bottom right
+                price: "View Deals"
             };
         });
 
         res.json({
             games: mappedGames,
-            page: pageNum,
-            totalGames: totalMatches, // Full database count (~357+ games)
+            page: safePage,
+            totalGames: effectiveTotalGames,
             totalPages: dynamicTotalPages,
-            hasMore: pageNum < dynamicTotalPages
+            hasMore: safePage < dynamicTotalPages
         });
-
     } catch (error) {
-        console.error("Database Browse Error:", error.message);
         res.status(502).json({ error: "Unable to load games from the database." });
     }
 }

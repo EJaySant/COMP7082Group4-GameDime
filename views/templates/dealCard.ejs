@@ -1,47 +1,42 @@
-<article
-    class="game-row"
-    role="link"
-    tabindex="0"
-    data-game-url="/game-deals/<%= encodeURIComponent(deal.gameID) %>"
->
+<article class="game-row" role="link" tabindex="0" data-game-url="/game-deals/<%= encodeURIComponent(deal.gameID) %>">
     <div class="game-art">
         <% if (deal.cheapSharkThumbnailURL) { %>
-            <img
-                src="<%= deal.cheapSharkThumbnailURL %>"
-                alt="<%= deal.title || 'Game' %> artwork"
-                loading="lazy"
-            >
-        <% } else { %>
-            No artwork
-        <% } %>
+            <img src="<%= deal.cheapSharkThumbnailURL %>" alt="<%= deal.title || 'Game' %> artwork" loading="lazy">
+            <% } else { %>
+                No artwork
+                <% } %>
     </div>
 
     <div class="game-info">
-        <h3><%= deal.title || 'Untitled game' %></h3>
+        <h3>
+            <%= deal.title || 'Untitled game' %>
+        </h3>
         <div class="game-meta">PC game</div>
     </div>
 
-    <span class="game-discount"<%= deal.discountPercent ? '' : ' hidden' %>>
+    <span class="game-discount" <%=deal.discountPercent ? '' : ' hidden' %>>
         <%= deal.discountPercent ? `${Number(deal.discountPercent).toFixed(0)}%` : '' %>
     </span>
 
     <div class="game-price">
-        <strong>
-            <%= Number(deal.discountedPriceUSD) === 0
-                ? 'Free'
-                : deal.discountedPriceUSD == null
-                    ? 'Price unavailable'
-                    : `$${Number(deal.discountedPriceUSD).toFixed(2)} USD`
+        <% const hasDealRegularPrice=deal.regularPriceUSD !=null && !Number.isNaN(Number(deal.regularPriceUSD)) &&
+            deal.discountedPriceUSD !=null && !Number.isNaN(Number(deal.discountedPriceUSD)) &&
+            Number(deal.regularPriceUSD)> Number(deal.discountedPriceUSD);
             %>
-        </strong>
-        <span><%= deal.storeName || 'Store unavailable' %></span>
-        <% if (deal.cheapSharkDealID) { %>
-            <a
-                class="game-deal-link"
-                href="https://www.cheapshark.com/redirect?dealID=<%= deal.cheapSharkDealID %>"
-                target="_blank"
-                rel="noopener noreferrer"
-            >View deal</a>
-        <% } %>
+            <% if (hasDealRegularPrice) { %>
+                <span class="regular-price">$<%= Number(deal.regularPriceUSD).toFixed(2) %></span>
+                <% } %>
+                    <strong>
+                        <%= Number(deal.discountedPriceUSD)===0 ? 'Free' : deal.discountedPriceUSD==null
+                            ? 'Price unavailable' : `$${Number(deal.discountedPriceUSD).toFixed(2)} USD` %>
+                    </strong>
+                    <span>
+                        <%= deal.storeName || 'Store unavailable' %>
+                    </span>
+                    <% if (deal.cheapSharkDealID) { %>
+                        <a class="game-deal-link"
+                            href="https://www.cheapshark.com/redirect?dealID=<%= deal.cheapSharkDealID %>"
+                            target="_blank" rel="noopener noreferrer">View deal</a>
+                        <% } %>
     </div>
 </article>
