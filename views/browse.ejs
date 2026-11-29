@@ -14,11 +14,9 @@
     <%- include("templates/header", { scripts: ["/js/browse.js", "/js/wishlistBookmark.js"] }) %>
 
         <div class="browse-container">
-            <!-- Filter Sidebar (PlayStation Store Style) -->
             <aside class="filter-sidebar">
                 <h3>Filters</h3>
 
-                <!-- Category/Genre -->
                 <div class="filter-group">
                     <label for="genreFilter">Genre</label>
                     <select id="genreFilter">
@@ -32,7 +30,6 @@
                     </select>
                 </div>
 
-                <!-- Platform -->
                 <div class="filter-group">
                     <label for="platformFilter">Platform</label>
                     <select id="platformFilter">
@@ -44,7 +41,6 @@
                     </select>
                 </div>
 
-                <!-- Price Range Slider -->
                 <div class="filter-group">
                     <div class="filter-header">
                         <label>Max Price</label>
@@ -53,13 +49,10 @@
                     <input type="range" id="priceSlider" min="0" max="100" step="5" value="100">
                 </div>
 
-                <!-- Sorting -->
                 <div class="filter-group">
                     <label for="sortFilter">Sort By</label>
                     <select id="sortFilter">
-                        <option value="-added">Popularity</option>
                         <option value="-released">Release Date</option>
-                        <option value="-rating">Rating</option>
                         <option value="lowest price">Lowest Price</option>
                         <option value="title">Name (A-Z)</option>
                     </select>
@@ -68,7 +61,6 @@
                 <button id="resetFilters" class="btn-reset">Reset Filters</button>
             </aside>
 
-            <!-- Main Content Area (Steam Store Cards Grid) -->
             <main class="browse-content">
                 <div class="content-header">
                     <h2>Browse Games</h2>
@@ -76,10 +68,9 @@
                 </div>
 
                 <div id="gamesGrid" class="games-grid">
-                    <!-- Game cards populate here dynamically -->
+
                 </div>
 
-                <!-- Pagination Controls -->
                 <div class="pagination-container" id="paginationContainer">
                     <button id="prevPage" class="btn-page" disabled>Previous</button>
                     <span id="pageIndicator">Page 1</span>
@@ -89,15 +80,14 @@
         </div>
 
         <script>
-            // Fetch dynamic database filter options on page load
             document.addEventListener("DOMContentLoaded", async () => {
                 try {
                     const response = await fetch("/api/filter-options");
                     if (!response.ok) throw new Error("Failed to load filter options");
 
                     const data = await response.json();
+                    const urlParams = new URLSearchParams(window.location.search);
 
-                    // Populate Genre Dropdown
                     const genreSelect = document.getElementById("genreFilter");
                     if (genreSelect && data.genres) {
                         genreSelect.innerHTML = '<option value="">All Genres</option>';
@@ -107,9 +97,18 @@
                             option.textContent = genre;
                             genreSelect.appendChild(option);
                         });
+
+                        const urlGenre = urlParams.get("genre");
+                        if (urlGenre) {
+                            const matchedGenre = Array.from(genreSelect.options).find(
+                                opt => opt.value.toLowerCase() === urlGenre.toLowerCase()
+                            );
+                            if (matchedGenre) {
+                                genreSelect.value = matchedGenre.value;
+                            }
+                        }
                     }
 
-                    // Populate Platform Dropdown
                     const platformSelect = document.getElementById("platformFilter");
                     if (platformSelect && data.platforms) {
                         platformSelect.innerHTML = '<option value="">All Platforms</option>';
@@ -119,6 +118,16 @@
                             option.textContent = platform;
                             platformSelect.appendChild(option);
                         });
+
+                        const urlPlatform = urlParams.get("platform");
+                        if (urlPlatform) {
+                            const matchedPlatform = Array.from(platformSelect.options).find(
+                                opt => opt.value.toLowerCase() === urlPlatform.toLowerCase()
+                            );
+                            if (matchedPlatform) {
+                                platformSelect.value = matchedPlatform.value;
+                            }
+                        }
                     }
                 } catch (error) {
                     console.error("Error populating dynamic filters:", error);

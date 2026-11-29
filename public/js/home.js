@@ -1,9 +1,5 @@
 "use strict";
 
-// --------------------------------------------------
-// PAGE STATE
-// --------------------------------------------------
-
 // let activeTab = "new";
 let searchTerm = "";
 let categoryPage = 0;
@@ -53,11 +49,6 @@ function renderCategories() {
     }
 }
 
-// --------------------------------------------------
-// CATEGORY CAROUSEL
-// Category cards navigate to the browse page with query parameters.
-// --------------------------------------------------
-
 document.getElementById("category-prev").addEventListener("click", () => {
     const count = getVisibleCategoryCount();
     const maxPage = Math.max(0, Math.ceil(categoryCards.length / count) - 1);
@@ -88,11 +79,6 @@ window.addEventListener("resize", () => {
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(renderCategories, 100);
 });
-
-// --------------------------------------------------
-// GAME LIST RENDERING AND SEARCH
-// Discover Games is independent of category and price cards.
-// --------------------------------------------------
 
 dealCards.forEach(card => {
     const navigateToGame = () => {
@@ -144,7 +130,6 @@ dealCards.forEach(card => {
 //     const row = document.createElement("article");
 //     row.className = "game-row";
 
-//     // Game artwork from CheapShark.
 //     const art = document.createElement("div");
 //     art.className = "game-art";
 
@@ -159,7 +144,6 @@ dealCards.forEach(card => {
 //         art.textContent = "No artwork";
 //     }
 
-//     // Game title.
 //     const info = document.createElement("div");
 //     info.className = "game-info";
 
@@ -172,7 +156,6 @@ dealCards.forEach(card => {
 
 //     info.append(title, meta);
 
-//     // Cheapest price and store.
 //     const price = document.createElement("div");
 //     price.className = "game-price";
 
@@ -184,7 +167,6 @@ dealCards.forEach(card => {
 
 //     price.append(priceStrong, storeLabel);
 
-//     // Link to the CheapShark deal, when available.
 //     if (game.dealUrl) {
 //         const dealLink = document.createElement("a");
 //         dealLink.className = "game-deal-link";
@@ -196,7 +178,6 @@ dealCards.forEach(card => {
 //         price.appendChild(dealLink);
 //     }
 
-//     // No sample discount badge.
 //     const discount = document.createElement("span");
 //     discount.className = "game-discount";
 //     discount.hidden = true;
@@ -250,12 +231,6 @@ dealCards.forEach(card => {
 // }
 
 
-// --------------------------------------------------
-// DISCOVER GAMES TAB SWITCHING
-// Only changes which game list is displayed.
-// --------------------------------------------------
-
-
 // tabsContainer.addEventListener("click", event => {
 //     const tab = event.target.closest("[data-tab]");
 //     if (!tab) return;
@@ -284,20 +259,15 @@ dealCards.forEach(card => {
 //     loadGames(activeTab);
 // });
 
-// --------------------------------------------------
-// SEARCH
-// Search affects only Discover Games.
-// Category and price cards are independent links.
-// --------------------------------------------------
 
-document.getElementById("search-form").addEventListener("submit", event => {
-    event.preventDefault();
+// document.getElementById("search-form").addEventListener("submit", event => {
+//     event.preventDefault();
 
-    searchTerm = document.getElementById("search-input")
-        .value.trim().toLowerCase();
+//     searchTerm = document.getElementById("search-input")
+//         .value.trim().toLowerCase();
 
-    renderGames();
-});
+//     renderGames();
+// });
 
 // document.getElementById("clear-filters").addEventListener("click", () => {
 //     searchTerm = "";
@@ -307,10 +277,7 @@ document.getElementById("search-form").addEventListener("submit", event => {
 //     renderGames();
 // });
 
-// --------------------------------------------------
-// INITIAL PAGE RENDER
-// --------------------------------------------------
 
 renderCategories();
-// // renderGames();
+// renderGames();
 // loadGames(activeTab);

@@ -10,7 +10,6 @@
             </p>
         </section>
 
-        <!-- DISCOVER GAMES -->
         <section class="section discovery-section" id="discover">
             <div class="section-heading">
                 <div>
@@ -27,16 +26,15 @@
             </div> -->
 
             <div id="game-list" class="game-list" role="tabpanel" aria-labelledby="tab-new" aria-live="polite">
-                <% deals.forEach((deal) => { %>
+                <% deals.forEach((deal)=> { %>
                     <%- include("templates/dealCard", { deal: deal }) %>
-                <% }); %>
+                        <% }); %>
             </div>
             <p id="empty-message" class="empty-message" hidden>
                 No games match these filters. Try another category or price range.
             </p>
         </section>
 
-        <!-- BROWSE BY CATEGORY -->
         <section class="section" id="browse">
             <div class="section-heading">
                 <div>
@@ -52,25 +50,22 @@
 
             <div class="category-window">
                 <div class="category-track" id="category-track">
-                    <% categoryCards.forEach((categoryCard) => { %>
+                    <% categoryCards.forEach((categoryCard)=> { %>
                         <%- include("templates/categoryCard", { categoryCard: categoryCard }) %>
-                    <% }); %>
+                            <% }); %>
                 </div>
             </div>
             <div class="carousel-dots" id="category-dots" aria-label="Category carousel pages">
-                <% for (let index = 0; index < Math.ceil(carouselCategories / 4); index++) { %>
-                    <button
-                        type="button"
-                        class="carousel-dot <%= index === 0 ? "active" : "" %>"
+                <% for (let index=0; index < Math.ceil(carouselCategories / 4); index++) { %>
+                    <button type="button" class="carousel-dot <%= index === 0 ? " active" : "" %>"
                         data-page="<%= index %>"
-                        aria-label="Go to category page <%= index + 1 %>"
-                        aria-current="<%= index === 0 ? "true" : "false" %>"
-                    ></button>
-                <% } %>
+                            aria-label="Go to category page <%= index + 1 %>"
+                                aria-current="<%= index===0 ? "true" : "false" %>"
+                                    ></button>
+                    <% } %>
             </div>
         </section>
 
-        <!-- BROWSE BY PRICE -->
         <section class="section price-section" id="price">
             <div class="section-heading">
                 <div>
@@ -118,4 +113,4 @@
         </section>
     </main>
 
-<%- include("templates/footer") %>
+    <%- include("templates/footer") %>

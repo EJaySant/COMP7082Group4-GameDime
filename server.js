@@ -59,11 +59,15 @@ app.get('/logout', (req, res) => {
 
 // Homepage.
 app.get("/", async (req, res) => {
+    const [categoryCards, deals] = await Promise.all([
+        dealController.getCategoryCards(),
+        dealController.getDeals()
+    ]);
+
     res.render("home", {
-        // discoverTabs: dealController.getDiscoverTabs(),
-        categoryCards: dealController.getCategoryCards(),
-        carouselCategories: dealController.getCategoryCount(),
-        deals: await dealController.getDeals()
+        categoryCards,
+        carouselCategories: categoryCards.length,
+        deals
     });
 });
 

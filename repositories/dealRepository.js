@@ -101,7 +101,7 @@ async function findByStorefrontId(storefrontId) {
 }
 
 async function findByMinMaxDiscountedPriceUSD(min, max) {
-    const cursor = dealCollection.find({discountedPriceUSD: { $gte: min, $lte: max }});
+    const cursor = dealCollection.find({ discountedPriceUSD: { $gte: min, $lte: max } });
     const results = await cursor.toArray();
     console.log(`Found ${results.length} storefront game(s) between ${min} and ${max} USD`);
     return results.map(result => new Deal({
@@ -132,9 +132,9 @@ async function removeDuplicateDeals() {
         let totalRemoved = 0;
 
         for (const group of duplicates) {
-            const sortedDocs = group.docs.sort(); 
-            
-            const keepId = sortedDocs.pop(); 
+            const sortedDocs = group.docs.sort();
+
+            const keepId = sortedDocs.pop();
             const duplicateIds = sortedDocs;
 
             if (duplicateIds.length > 0) {
@@ -149,6 +149,56 @@ async function removeDuplicateDeals() {
     }
 }
 
+async function findMinDiscountedPriceByGameIds(gameIds) {
+    console.log("Inside findMinDiscountedPriceByGameIds, db:", mongodbDatabase, "ids:", gameIds.length);
+    if (!Array.isArray(gameIds) || gameIds.length === 0) {
+        return new Map();
+    }
+
+    const lookupValues = [];
+    const seenLookup = new Set();
+
+    for (const rawId of gameIds) {
+        if (!rawId) continue;
+        const strId = String(rawId);
+
+        if (!seenLookup.has(`str:${strId}`)) {
+            seenLookup.add(`str:${strId}`);
+            lookupValues.push(strId);
+        }
+
+        if (ObjectId.isValid(strId)) {
+            const oid = new ObjectId(strId);
+            const oidStr = oid.toString();
+            if (!seenLookup.has(`oid:${oidStr}`)) {
+                seenLookup.add(`oid:${oidStr}`);
+                lookupValues.push(oid);
+            }
+        }
+    }
+
+    const docs = await dealCollection.find(
+        { gameID: { $in: lookupValues } },
+        { projection: { gameID: 1, discountedPriceUSD: 1 } }
+    ).toArray();
+    console.log("Deal docs found in batch:", docs.length);
+
+    const priceMap = new Map();
+    for (const doc of docs) {
+        if (doc.gameID == null || doc.discountedPriceUSD == null) continue;
+        const priceNum = Number(doc.discountedPriceUSD);
+        if (Number.isNaN(priceNum) || priceNum < 0) continue;
+
+        const key = String(doc.gameID);
+        const existing = priceMap.get(key);
+        if (existing === undefined || priceNum < existing) {
+            priceMap.set(key, priceNum);
+        }
+    }
+
+    return priceMap;
+}
+
 module.exports = {
     insert,
     update,
@@ -159,5 +209,6 @@ module.exports = {
     findByGameId,
     findByStorefrontId,
     findByMinMaxDiscountedPriceUSD,
+    findMinDiscountedPriceByGameIds,
     removeDuplicateDeals
 };

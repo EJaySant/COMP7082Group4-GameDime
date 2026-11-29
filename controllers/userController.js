@@ -24,15 +24,12 @@ class UserController {
             const { email, password } = req.body;
             const user = await userManager.login(email, password);
 
-            // ---> ADD THIS LINE TO INSPECT THE OBJECT <---
             console.log("DEBUG: Retrieved user from DB:", user);
-            
-            // Save basic session data
+
             req.session.userId = user.id;
             req.session.userEmail = user.email;
-            req.session.username = user.username; // Saved for display & notifications
-            
-            // Return JSON response for the frontend fetch() call
+            req.session.username = user.username;
+
             return res.status(200).json({ message: "Login successful", username: user.username });
         } catch (err) {
             return res.status(400).json({ message: err.message });

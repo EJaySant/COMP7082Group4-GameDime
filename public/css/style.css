@@ -488,9 +488,18 @@ input:focus-visible {
     white-space: nowrap;
 }
 
-.game-price {
-    min-width: 78px;
-    text-align: right;
+.game-price,
+.card-price-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.regular-price {
+    text-decoration: line-through;
+    opacity: 0.65;
+    font-size: 0.85em;
 }
 
 .game-price strong {

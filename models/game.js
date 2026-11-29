@@ -23,7 +23,7 @@ class Game {
         this.title = title || null;
         this.genres = genres || [];
         this.lowestRegularPriceUSD = lowestRegularPriceUSD ?? null;
-        this.lowestDiscountedPriceUSD = lowestDiscountedPriceUSD ?? null; // <--- Add this
+        this.lowestDiscountedPriceUSD = lowestDiscountedPriceUSD ?? null;
         this.lrpStorefrontID = lrpStorefrontID || null;
         this.highestDiscountPercent = highestDiscountPercent || 0;
         this.hdpStorefrontID = hdpStorefrontID || null;
