@@ -4,6 +4,7 @@ class User {
         this.username = data.username;
         this.email = data.email;
         this.hashedPassword = data.hashedPassword;
+        this.wishlist = Array.isArray(data.wishlist) ? data.wishlist : [];
     }
 }
 

@@ -1,8 +1,9 @@
+<% const cardGameId = String(deal.gameID || deal.id || ""); %>
 <article
     class="game-row"
     role="link"
     tabindex="0"
-    data-game-url="/game-deals/<%= encodeURIComponent(deal.gameID) %>"
+    data-game-url="/game-deals/<%= encodeURIComponent(cardGameId) %>"
 >
     <div class="game-art">
         <% if (deal.cheapSharkThumbnailURL) { %>
@@ -43,5 +44,21 @@
                 rel="noopener noreferrer"
             >View deal</a>
         <% } %>
+        <button
+            type="button"
+            class="wishlist-bookmark-btn"
+            data-game-id="<%= cardGameId %>"
+            data-game-title="<%= deal.title || 'Untitled game' %>"
+            data-game-platform="PC game"
+            data-game-store="<%= deal.storeName || 'Store unavailable' %>"
+            data-game-price="<%= deal.discountedPriceUSD ?? deal.price ?? 0 %>"
+            data-game-original-price="<%= deal.regularPriceUSD ?? deal.originalPrice ?? deal.discountedPriceUSD ?? 0 %>"
+            data-game-discount="<%= deal.discountPercent ?? '' %>"
+            data-game-deal-url="/game-deals/<%= encodeURIComponent(cardGameId) %>"
+            data-game-thumb="<%= deal.cheapSharkThumbnailURL || '' %>"
+            aria-pressed="false"
+            aria-label="Add to wishlist"
+            title="Add to wishlist"
+        >Add to wishlist</button>
     </div>
 </article>

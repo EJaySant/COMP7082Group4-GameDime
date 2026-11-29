@@ -192,6 +192,24 @@
     text-align: center;
 }
 
+.game-summary-footer {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.game-summary-footer .game-description {
+    flex: 1 1 auto;
+}
+
+.game-details-wishlist-btn {
+    margin-left: auto;
+    padding: 9px 16px;
+    font-size: 0.86rem;
+    white-space: nowrap;
+}
+
 @media (max-width: 850px) {
     .deals-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -230,5 +248,16 @@
 
     .deals-grid {
         grid-template-columns: 1fr;
+    }
+
+    .game-summary-footer {
+        grid-column: 1 / -1;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .game-details-wishlist-btn {
+        margin-left: 0;
     }
 }
