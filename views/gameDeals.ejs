@@ -1,6 +1,40 @@
 <%- include("templates/header", {
-    styles: ["/css/gameDeals.css"]
+    styles: ["/css/gameDeals.css"],
+    scripts: ["/js/wishlistBookmark.js"]
 }) %>
+
+<%
+    const detailGameId = String(game._id || game.id || game.gameID || "");
+    const firstDealEntry = Array.isArray(deals) && deals.length > 0 ? deals[0] : null;
+    const firstDeal = firstDealEntry && firstDealEntry.deal ? firstDealEntry.deal : firstDealEntry;
+    const firstStore = firstDealEntry && firstDealEntry.storefront ? firstDealEntry.storefront : null;
+
+    const detailPrice =
+        firstDeal?.discountedPriceUSD ??
+        game.lowestDiscountedPriceUSD ??
+        game.lowestRegularPriceUSD ??
+        0;
+
+    const detailOriginalPrice =
+        firstDeal?.regularPriceUSD ??
+        game.lowestRegularPriceUSD ??
+        detailPrice;
+
+    const detailStore =
+        firstStore?.name ||
+        firstDeal?.storeName ||
+        "Storefront";
+
+    const detailPlatform = Array.isArray(game.platforms) && game.platforms.length > 0
+        ? game.platforms[0]
+        : "PC game";
+
+    const detailThumb =
+        game.coverURL ||
+        game.igdbCoverURL ||
+        firstDeal?.cheapSharkThumbnailURL ||
+        "";
+%>
 
 <main class="page-container deals-page">
     <section class="game-overview section" aria-labelledby="game-title">
@@ -28,9 +62,27 @@
                     <dd><%= game.releaseDate || 'Unknown' %></dd>
                 </div>
             </dl>
-            <p class="game-description">
-                <%= game.description || 'No description available.' %>
-            </p>
+            <div class="game-summary-footer">
+                <p class="game-description">
+                    <%= game.description || 'No description available.' %>
+                </p>
+                <button
+                    type="button"
+                    class="wishlist-bookmark-btn game-details-wishlist-btn"
+                    data-game-id="<%= detailGameId %>"
+                    data-game-title="<%= game.title || 'Untitled game' %>"
+                    data-game-platform="<%= detailPlatform %>"
+                    data-game-store="<%= detailStore %>"
+                    data-game-price="<%= detailPrice %>"
+                    data-game-original-price="<%= detailOriginalPrice %>"
+                    data-game-discount="<%= firstDeal?.discountPercent ?? game.highestDiscountPercent ?? '' %>"
+                    data-game-deal-url="/game-deals/<%= encodeURIComponent(detailGameId) %>"
+                    data-game-thumb="<%= detailThumb %>"
+                    aria-pressed="false"
+                    aria-label="Add to wishlist"
+                    title="Add to wishlist"
+                >Add to wishlist</button>
+            </div>
         </div>
     </section>
 
