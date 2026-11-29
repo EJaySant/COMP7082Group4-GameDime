@@ -49,6 +49,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
     setPriceFilter(urlParams.has("maxPrice") ? urlParams.get("maxPrice") : 100);
 
+    function buildWishlistBookmarkButton(game) {
+        const gameId = String(game.id ?? game.gameID ?? game._id ?? "");
+        if (!gameId) return "";
+
+        const rawRatingPrice = typeof game.rating === "string"
+            ? parseFloat(game.rating.replace(/[^0-9.]/g, ""))
+            : NaN;
+        const price = !Number.isNaN(rawRatingPrice) ? rawRatingPrice : 0;
+
+        return `
+        <button
+            type="button"
+            class="wishlist-bookmark-btn"
+            data-game-id="${gameId}"
+            data-game-title="${String(game.title || "Untitled game").replace(/"/g, "&quot;")}"
+            data-game-platform="${String(game.platforms || "PC game").replace(/"/g, "&quot;")}"
+            data-game-store="Storefront"
+            data-game-price="${price}"
+            data-game-original-price="${price}"
+            data-game-discount=""
+            data-game-deal-url="/game-deals/${encodeURIComponent(gameId)}"
+            data-game-thumb="${String(game.thumbnail || "").replace(/"/g, "&quot;")}"
+            aria-pressed="false"
+            aria-label="Add to wishlist"
+            title="Add to wishlist"
+        >Add to wishlist</button>
+    `;
+    }
+
+
     async function fetchGames(page = 1, updateUrl = true, overrideFilters = null) {
         currentPage = page;
         gamesGrid.innerHTML = `<div class="loading-spinner">Loading games...</div>`;
@@ -137,9 +167,14 @@ document.addEventListener("DOMContentLoaded", () => {
                             <span class="card-price price-active">${game.price}</span>
                         </div>
                     </div>
+                    ${buildWishlistBookmarkButton(game)}
                 `;
                 gamesGrid.appendChild(card);
             });
+
+            if (window.GameDimeWishlist) {
+                window.GameDimeWishlist.syncButtons();
+            }
         } catch (err) {
             gamesGrid.innerHTML = `<p class="error-msg">Failed to load games. Please try again.</p>`;
         }
