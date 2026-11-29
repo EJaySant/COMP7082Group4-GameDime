@@ -725,6 +725,65 @@ input:focus-visible {
     cursor: pointer;
 }
 
+#game-list .game-art {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: center;
+    padding: 6px;
+}
+
+.game-price {
+    min-width: 78px;
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+}
+
+.wishlist-bookmark-btn {
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.wishlist-bookmark-btn:hover {
+    background: var(--surface-hover);
+    border-color: var(--accent);
+    color: white;
+}
+
+.wishlist-bookmark-btn.is-bookmarked {
+    background: var(--accent-dark);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* Home card: tucked neatly underneath storefront / deal link */
+.game-row .wishlist-bookmark-btn {
+    margin-top: 6px;
+}
+
+/* Browse card: full-width bottom bar underneath card details */
+.game-card .wishlist-bookmark-btn {
+    width: 100%;
+    border-radius: 0 0 8px 8px;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    padding: 9px 12px;
+    font-size: 0.84rem;
+    text-align: center;
+}
+
 @media (max-width: 850px) {
     .navbar {
         flex-wrap: wrap;
@@ -753,6 +812,10 @@ input:focus-visible {
 
     .game-discount {
         display: none;
+    }
+
+    .game-price {
+        align-items: flex-start;
     }
 }
 
