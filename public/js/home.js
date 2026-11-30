@@ -278,6 +278,16 @@ dealCards.forEach(card => {
 //     renderGames();
 // });
 
+document.querySelectorAll(".category-card, .price-card").forEach(card => {
+    if (card.dataset.color) {
+        card.style.setProperty("--tile-color", card.dataset.color);
+    }
+    if (card.dataset.image) {
+        card.style.setProperty("--tile-image", `url("${card.dataset.image}")`);
+        card.classList.add("has-tile-image");
+    }
+});
+
 
 renderCategories();
 // renderGames();
