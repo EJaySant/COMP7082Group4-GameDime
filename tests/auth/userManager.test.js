@@ -1,8 +1,8 @@
 const { describe, it, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
-const userManager = require('../managers/userManager');
-const userRepository = require('../repositories/userRepository');
-const { User } = require('../models/user');
+const userManager = require('../../managers/userManager');
+const userRepository = require('../../repositories/userRepository');
+const { User } = require('../../models/user');
 
 describe('UserManager', () => {
     let originalFindByEmail;
