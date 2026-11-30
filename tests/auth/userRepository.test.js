@@ -2,9 +2,9 @@ require('dotenv').config();
 const { describe, it, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { ObjectId } = require('mongodb');
-const userRepository = require('../repositories/userRepository');
-const { User } = require('../models/user');
-const { database } = require('../databaseConnection');
+const userRepository = require('../../repositories/userRepository');
+const { User } = require('../../models/user');
+const { database } = require('../../databaseConnection');
 
 describe('UserRepository', () => {
     const testEmail = `unit_test_${Date.now()}@gamedime.test`;
