@@ -153,7 +153,7 @@ async function getGameById(req, res) {
     try {
         const game = await gameManager.getGameById(gameID);
         if (!game) {
-            return res.status(404).send('Game not found');
+            return res.status(404).render("view404");
         }
 
         const deals = await dealManager.getDealsForGame(gameID);

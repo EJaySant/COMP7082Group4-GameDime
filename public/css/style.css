@@ -1,3 +1,4 @@
+/* ================= GLOBAL & LAYOUT ================= */
 :root {
     --background: #101923;
     --surface: #182a3a;
@@ -22,14 +23,16 @@ html {
 
 body {
     margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
     background: var(--background);
     color: var(--text);
     font-family: Arial, Helvetica, sans-serif;
     line-height: 1.5;
 }
 
-button,
-input {
+button, input, select {
     font: inherit;
 }
 
@@ -42,21 +45,66 @@ a {
     text-decoration: none;
 }
 
-button:focus-visible,
-a:focus-visible,
-input:focus-visible {
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
 }
 
+/* ================= SHARED BUTTON SYSTEM ================= */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface-light);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+
+.btn:hover:not(:disabled) {
+    background: var(--surface-hover);
+    border-color: var(--accent);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #101923;
+    font-weight: 700;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: #8bd3fa;
+    border-color: #8bd3fa;
+    color: #101923;
+    box-shadow: 0 4px 14px rgba(102, 192, 244, 0.28);
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: rgba(224, 108, 117, 0.15);
+    border-color: #e06c75;
+    color: #ffb3b8;
+}
+
+/* ================= HEADER & NAVBAR ================= */
 .navbar {
     min-height: 78px;
-    padding: 16px max(5%, calc((100% - 1200px) / 2));
+    padding: 14px max(4%, calc((100% - 1280px) / 2));
     display: flex;
     align-items: center;
-    gap: 32px;
-    background: #172635;
+    gap: 20px;
+    background: #152331;
     border-bottom: 1px solid var(--border);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
 }
 
 .brand {
@@ -65,6 +113,7 @@ input:focus-visible {
     gap: 10px;
     font-size: 1.45rem;
     font-weight: 800;
+    letter-spacing: -0.02em;
     white-space: nowrap;
 }
 
@@ -76,6 +125,7 @@ input:focus-visible {
     border-radius: 9px;
     color: #101923;
     background: var(--accent);
+    font-size: 1.15rem;
 }
 
 .brand-highlight {
@@ -85,40 +135,66 @@ input:focus-visible {
 .main-nav {
     display: flex;
     align-items: center;
-    gap: 22px;
+    gap: 8px;
 }
 
 .nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.03);
     color: var(--muted);
-    font-size: 0.92rem;
-    transition: color 0.2s;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.15s;
 }
 
-.nav-link:hover,
+.nav-link:hover {
+    background: var(--surface-light);
+    border-color: var(--border);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+/* Lit-up state for the active page */
 .nav-link.active {
-    color: white;
+    background: rgba(102, 192, 244, 0.16);
+    border-color: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(102, 192, 244, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .search-form {
     display: flex;
     align-items: center;
     margin-left: auto;
-    max-width: 280px;
-    width: 100%;
+    flex: 1 1 200px;
+    max-width: 260px;
     background: var(--background);
     border: 1px solid var(--border);
     border-radius: 7px;
     overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-form:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(102, 192, 244, 0.14);
 }
 
 .search-form input {
     min-width: 0;
     width: 100%;
-    padding: 10px 12px;
+    padding: 9px 12px;
     border: 0;
     outline: 0;
     background: transparent;
     color: var(--text);
+    font-size: 0.9rem;
 }
 
 .search-form input::placeholder {
@@ -126,13 +202,85 @@ input:focus-visible {
 }
 
 .search-form button {
-    padding: 8px 12px;
+    padding: 7px 12px;
     border: 0;
     background: transparent;
     color: var(--accent);
-    font-size: 1.35rem;
+    font-size: 1.3rem;
+    transition: color 0.2s, background-color 0.2s;
 }
 
+.search-form button:hover {
+    background: rgba(102, 192, 244, 0.1);
+    color: #ffffff;
+}
+
+/* Auth Controls & Welcome Badge */
+.auth-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.welcome-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: rgba(16, 25, 35, 0.65);
+    color: var(--muted);
+    font-size: 0.88rem;
+    white-space: nowrap;
+}
+
+.welcome-username {
+    display: inline-block;
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.auth-btn.login-btn,
+.auth-btn.logout-btn {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.auth-btn.login-btn:hover {
+    background: var(--surface-light);
+    border-color: var(--accent);
+    color: #ffffff;
+}
+
+.auth-btn.logout-btn:hover {
+    background: rgba(224, 108, 117, 0.15);
+    border-color: #e06c75;
+    color: #ffb3b8;
+}
+
+.auth-btn.register-btn {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #101923;
+    font-weight: 700;
+}
+
+.auth-btn.register-btn:hover,
+.auth-btn.register-btn.active {
+    background: #8bd3fa;
+    border-color: #8bd3fa;
+    color: #101923;
+    box-shadow: 0 0 14px rgba(102, 192, 244, 0.35);
+}
+
+/* ================= HOME PAGE SECTIONS ================= */
 .page-container {
     width: min(1200px, 90%);
     margin: 0 auto;
@@ -230,9 +378,7 @@ input:focus-visible {
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: 8px;
-    background:
-        linear-gradient(0deg, rgba(8, 17, 27, 0.96), rgba(8, 17, 27, 0.05)),
-        linear-gradient(135deg, var(--tile-color), #1a2a3b);
+    background: linear-gradient(0deg, rgba(8, 17, 27, 0.96), rgba(8, 17, 27, 0.05)), linear-gradient(135deg, var(--tile-color), #1a2a3b);
     text-align: left;
     color: white;
     transition: border-color 0.2s, transform 0.2s;
@@ -296,7 +442,6 @@ input:focus-visible {
     background: var(--accent);
 }
 
-
 .price-options {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -313,9 +458,7 @@ input:focus-visible {
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: 8px;
-    background:
-        linear-gradient(0deg, rgba(8, 17, 27, 0.96), rgba(8, 17, 27, 0.05)),
-        linear-gradient(135deg, var(--tile-color), #1a2a3b);
+    background: linear-gradient(0deg, rgba(8, 17, 27, 0.96), rgba(8, 17, 27, 0.05)), linear-gradient(135deg, var(--tile-color), #1a2a3b);
     text-align: left;
     color: white;
     transition: border-color 0.2s, transform 0.2s;
@@ -352,7 +495,6 @@ input:focus-visible {
     color: #c0d0df;
     font-size: 0.8rem;
 }
-
 
 .tabs {
     display: flex;
@@ -488,8 +630,7 @@ input:focus-visible {
     white-space: nowrap;
 }
 
-.game-price,
-.card-price-stack {
+.game-price, .card-price-stack {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -542,39 +683,33 @@ input:focus-visible {
     text-align: center;
 }
 
-.footer {
-    margin-top: 70px;
-    padding: 34px 5%;
-    border-top: 1px solid var(--border);
-    background: #121f2b;
-    text-align: center;
-}
-
-.footer-brand {
-    justify-content: center;
-    font-size: 1.2rem;
-}
-
-.footer p {
-    margin: 10px 0;
+#game-list .game-art {
+    font-size: 0.78rem;
+    font-weight: 600;
     color: var(--muted);
-    font-size: 0.88rem;
+    text-align: center;
+    padding: 6px;
 }
 
-.footer .footer-note {
-    font-size: 0.75rem;
+.game-price {
+    min-width: 78px;
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
 }
 
-/* Ensure browse container handles layout properly */
+/* ================= BROWSE PAGE ================= */
 .browse-container {
     display: flex;
     gap: 2rem;
     padding: 2rem;
     max-width: 1600px;
     margin: 0 auto;
+    width: 100%;
 }
 
-/* Sidebar width fixed */
 .filter-sidebar {
     width: 280px;
     background: #1b2838;
@@ -584,14 +719,11 @@ input:focus-visible {
     height: fit-content;
 }
 
-/* CRITICAL: Allow browse content to take up the remaining width */
 .browse-content {
     flex-grow: 1;
     min-width: 0;
-    /* Prevents flex items from overflowing */
 }
 
-/* Responsive grid fitting 4-5 games per row */
 .games-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -599,7 +731,6 @@ input:focus-visible {
     width: 100%;
 }
 
-/* Ensure images don't blow out card proportions */
 .game-card {
     background: #16202d;
     border-radius: 8px;
@@ -633,8 +764,7 @@ input:focus-visible {
     color: #8f98a0;
 }
 
-.filter-group select,
-.filter-group input[type="range"] {
+.filter-group select, .filter-group input[type="range"] {
     width: 100%;
     padding: 0.5rem;
     background: #101822;
@@ -734,23 +864,7 @@ input:focus-visible {
     cursor: pointer;
 }
 
-#game-list .game-art {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--muted);
-    text-align: center;
-    padding: 6px;
-}
-
-.game-price {
-    min-width: 78px;
-    text-align: right;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 2px;
-}
-
+/* ================= WISHLIST BOOKMARK BUTTON ================= */
 .wishlist-bookmark-btn {
     background: var(--surface-light);
     border: 1px solid var(--border);
@@ -793,23 +907,72 @@ input:focus-visible {
     text-align: center;
 }
 
-@media (max-width: 850px) {
+/* ================= FOOTER ================= */
+.footer {
+    margin-top: auto;
+    width: 100%;
+    padding: 28px 5%;
+    border-top: 1px solid var(--border);
+    background: #121f2b;
+    text-align: center;
+}
+
+.footer-brand {
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.footer-nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin: 12px 0 8px;
+}
+
+.footer-nav a {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+.footer-nav a:hover {
+    color: var(--accent);
+}
+
+.footer p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.84rem;
+}
+
+/* ================= RESPONSIVE BREAKPOINTS ================= */
+@media (max-width: 960px) {
     .navbar {
         flex-wrap: wrap;
-        gap: 15px 22px;
+        gap: 14px 16px;
     }
 
-    .search-form {
-        max-width: none;
-        order: 3;
-        flex-basis: 100%;
+    .auth-nav {
+        margin-left: auto;
     }
 
     .main-nav {
-        margin-left: auto;
-        gap: 14px;
+        order: 3;
+        flex-basis: 100%;
+        justify-content: flex-start;
     }
 
+    .search-form {
+        order: 4;
+        flex-basis: 100%;
+        max-width: none;
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 850px) {
     .category-track {
         grid-auto-columns: calc((100% - 12px) / 2);
     }
@@ -828,26 +991,32 @@ input:focus-visible {
     }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
     .navbar {
-        padding: 14px 5%;
+        padding: 14px 4%;
     }
 
     .brand {
-        font-size: 1.2rem;
+        font-size: 1.25rem;
     }
 
     .main-nav {
         width: 100%;
-        order: 2;
-        justify-content: space-between;
-        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
     }
 
-    .search-form {
-        order: 3;
+    .main-nav .nav-link {
+        padding: 8px 6px;
+        font-size: 0.82rem;
     }
 
+    .welcome-username {
+        max-width: 95px;
+    }
+}
+
+@media (max-width: 520px) {
     .welcome {
         padding: 42px 0 34px;
     }
@@ -910,7 +1079,6 @@ input:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
     *,
     *::before,
     *::after {
