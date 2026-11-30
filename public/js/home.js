@@ -86,11 +86,12 @@ dealCards.forEach(card => {
     };
 
     card.addEventListener("click", event => {
-        if (event.target.closest("a")) return;
+        if (event.target.closest("a, button")) return;
         navigateToGame();
     });
 
     card.addEventListener("keydown", event => {
+        if (event.target.closest("a, button")) return;
         if (event.key !== "Enter" && event.key !== " ") return;
 
         event.preventDefault();
