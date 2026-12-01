@@ -209,6 +209,37 @@
     margin-top: 14px;
 }
 
+.game-price {
+    min-width: 86px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 1px;
+    text-align: right;
+}
+
+.game-price .original-price {
+    color: var(--muted, #9db0c1);
+    font-size: 0.78rem;
+    line-height: 1.1;
+    text-decoration: line-through;
+}
+
+.game-price strong {
+    display: block;
+    color: var(--green, #a4d007);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.game-price span:not(.original-price) {
+    color: var(--muted, #9db0c1);
+    font-size: 0.75rem;
+    line-height: 1.2;
+}
+
 /* ================= RESPONSIVE ================= */
 @media (max-width: 650px) {
     .wishlist-gate {

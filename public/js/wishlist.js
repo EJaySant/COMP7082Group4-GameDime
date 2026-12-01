@@ -22,13 +22,29 @@ document.addEventListener("DOMContentLoaded", async () => {
     function getDiscountNumber(item) {
         if (item.discountPercent != null && item.discountPercent !== "") {
             const num = Number(item.discountPercent);
-            return Number.isNaN(num) ? 0 : Math.abs(num);
+            if (!Number.isNaN(num) && Math.abs(num) > 0) {
+                return Math.abs(num);
+            }
         }
         if (item.discount) {
             const parsed = parseInt(String(item.discount).replace(/[^\d-]/g, ""), 10);
-            return Number.isNaN(parsed) ? 0 : Math.abs(parsed);
+            if (!Number.isNaN(parsed) && Math.abs(parsed) > 0) {
+                return Math.abs(parsed);
+            }
+        }
+        const price = Number(item.price);
+        const originalPrice = Number(item.originalPrice);
+        if (!Number.isNaN(price) && !Number.isNaN(originalPrice) && originalPrice > 0 && price < originalPrice) {
+            return Math.round(((originalPrice - price) / originalPrice) * 100);
         }
         return 0;
+    }
+
+    function isItemOnSale(item) {
+        if (getDiscountNumber(item) > 0) return true;
+        const price = Number(item.price);
+        const originalPrice = Number(item.originalPrice);
+        return !Number.isNaN(price) && !Number.isNaN(originalPrice) && originalPrice > 0 && price < originalPrice;
     }
 
     function formatPrice(value) {
@@ -77,7 +93,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
 
         statTotal.textContent = wishlistItems.length;
-        const onSaleCount = wishlistItems.filter(i => getDiscountNumber(i) > 0).length;
+        const onSaleCount = wishlistItems.filter(i => isItemOnSale(i)).length;
         statOnSale.textContent = onSaleCount;
         const totalVal = wishlistItems.reduce((acc, curr) => acc + Number(curr.price || 0), 0);
         statTotalValue.textContent = `$${totalVal.toFixed(2)}`;
@@ -99,6 +115,16 @@ document.addEventListener("DOMContentLoaded", async () => {
             const artHtml = coverUrl
                 ? `<img src="${coverUrl}" alt="${item.title || "Game"} artwork" loading="lazy">`
                 : (item.imageText || "No artwork");
+            const priceNum = Number(item.price);
+            const originalPriceNum = Number(item.originalPrice);
+            const hasPreviousPrice =
+                !Number.isNaN(priceNum) &&
+                !Number.isNaN(originalPriceNum) &&
+                originalPriceNum > 0 &&
+                originalPriceNum > priceNum;
+            const previousPriceHtml = hasPreviousPrice
+                ? `<span class="original-price">$${originalPriceNum.toFixed(2)}</span>`
+                : "";
 
             return `
                 <article
@@ -119,6 +145,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     <span class="game-discount"${discountLabel ? "" : " hidden"}>${discountLabel}</span>
 
                     <div class="game-price">
+                        ${previousPriceHtml}
                         <strong>${formatPrice(item.price)}</strong>
                         <span>${item.store || "Store unavailable"}</span>
                     </div>
