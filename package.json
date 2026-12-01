@@ -17,9 +17,10 @@
   "main": "index.js",
   "scripts": {
     "start": "node server.js",
-    "test": "vitest run tests/unit && node --test tests/auth/*.test.js",
-    "test:auth": "node --test tests/auth/*.test.js",
+    "test": "npm run test:unit && npm run test:auth && npm run test:wishlist && npm run test:e2e",
     "test:unit": "vitest run tests/unit",
+    "test:auth": "node --test tests/auth/*.test.js",
+    "test:wishlist": "node --test tests/wishlist/*.test.js",
     "test:e2e": "playwright test"
   },
   "dependencies": {
