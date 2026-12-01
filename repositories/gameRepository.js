@@ -23,7 +23,8 @@ async function insert(game) {
         igdbGameID: game.igdbGameID,
         igdbCoverURL: game.igdbCoverURL,
         cheapSharkGameID: game.cheapSharkGameID,
-        itadGameID: game.itadGameID
+        itadGameID: game.itadGameID,
+        viewCount: game.viewCount
     };
     const result = await gameCollection.insertOne(gameDocument);
     game.id = result.insertedId;
@@ -48,7 +49,8 @@ async function update(game) {
         igdbGameID: game.igdbGameID,
         igdbCoverURL: game.igdbCoverURL,
         cheapSharkGameID: game.cheapSharkGameID,
-        itadGameID: game.itadGameID
+        itadGameID: game.itadGameID,
+        viewCount: game.viewCount
     };
     const result = await gameCollection.updateOne({ _id: game.id }, { $set: gameDocument });
     console.log(`Updated ${result.modifiedCount} document(s)`);

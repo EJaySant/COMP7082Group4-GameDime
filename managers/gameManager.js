@@ -119,7 +119,12 @@ async function getGames(page, pageSize) {
 }
 
 async function getGameById(id) {
-    return await gameRepository.findById(id);
+    const game = await gameRepository.findById(id);
+
+    game.viewCount = (game.viewCount || 0) + 1;
+    await gameRepository.update(game);
+
+    return game;
 }
 
 async function getGamesByTitle(title) {

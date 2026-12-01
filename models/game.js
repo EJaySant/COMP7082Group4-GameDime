@@ -17,6 +17,7 @@ class Game {
             igdbGameID,
             igdbCoverURL,
             cheapSharkGameID,
+            viewCount
         } = {}
     ) {
         this.id = id || null;
@@ -35,6 +36,7 @@ class Game {
         this.igdbGameID = igdbGameID || null;
         this.igdbCoverURL = igdbCoverURL || null;
         this.cheapSharkGameID = cheapSharkGameID || null;
+        this.viewCount = viewCount || 0;
     }
 
     get developer() {
