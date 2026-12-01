@@ -1,24 +1,47 @@
+/* ================= GAME DETAILS PAGE ================= */
 .deals-page {
-    padding-top: 54px;
+    padding-top: 32px;
 }
 
+.details-breadcrumb {
+    margin-bottom: 18px;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: color 0.2s, transform 0.15s;
+}
+
+.back-link:hover {
+    color: var(--accent);
+    transform: translateX(-2px);
+}
+
+/* ================= HERO OVERVIEW CARD ================= */
 .game-overview {
     display: grid;
-    grid-template-columns: minmax(190px, 280px) minmax(0, 1fr);
-    gap: clamp(24px, 5vw, 64px);
-    align-items: center;
-    padding: 28px;
+    grid-template-columns: minmax(200px, 265px) minmax(0, 1fr);
+    gap: clamp(24px, 4.5vw, 48px);
+    align-items: start;
+    padding: 30px;
     border: 1px solid var(--border);
-    border-radius: 10px;
-    background: linear-gradient(135deg, var(--surface), #142332);
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--surface) 0%, #132230 100%);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.24);
 }
 
 .game-cover {
     aspect-ratio: 2 / 3;
     overflow: hidden;
-    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
     background: linear-gradient(135deg, #31506a, #182a3a);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
 }
 
 .game-cover img {
@@ -28,56 +51,99 @@
     object-fit: cover;
 }
 
+.game-summary {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
 .game-summary h1 {
-    margin: 0 0 22px;
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    letter-spacing: -0.04em;
+    margin: 2px 0 20px;
+    font-size: clamp(1.9rem, 4.2vw, 3rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: #ffffff;
 }
 
 .game-facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 22px 38px;
-    margin: 0 0 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 14px 20px;
+    margin: 0 0 22px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: rgba(16, 25, 35, 0.55);
 }
 
-.game-facts div {
-    min-width: 120px;
+.fact-item {
+    min-width: 0;
 }
 
 .game-facts dt {
     color: var(--muted);
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
 .game-facts dd {
-    margin: 3px 0 0;
-    font-size: 0.95rem;
+    margin: 4px 0 0;
+    color: var(--text);
+    font-size: 0.92rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
 }
 
 .game-description {
-    max-width: 680px;
+    max-width: 68ch;
     margin: 0;
     color: var(--muted);
+    font-size: 0.96rem;
+    line-height: 1.62;
 }
 
+.game-summary-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.best-deal-cta {
+    padding: 10px 18px;
+    font-size: 0.9rem;
+}
+
+.game-details-wishlist-btn {
+    padding: 10px 18px;
+    font-size: 0.9rem;
+}
+
+/* ================= STOREFRONT COMPARISON ================= */
 .deals-section {
-    margin-top: 48px;
+    margin-top: 46px;
 }
 
 .deal-count {
     margin: 0;
+    padding: 5px 11px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
     color: var(--muted);
-    font-size: 0.85rem;
+    font-size: 0.82rem;
+    font-weight: 600;
 }
 
 .deals-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    gap: 14px;
     margin-top: 16px;
 }
 
@@ -85,46 +151,58 @@
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 20px;
+    gap: 18px;
     padding: 20px;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 9px;
     background: var(--surface);
-    transition: border-color 0.2s, transform 0.2s;
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.deal-card:first-child {
+    border-color: rgba(102, 192, 244, 0.45);
+    background: linear-gradient(180deg, rgba(102, 192, 244, 0.06) 0%, var(--surface) 45%);
 }
 
 .deal-card:hover {
     border-color: var(--accent);
     transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
 }
 
 .storefront-heading {
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 12px;
 }
 
 .storefront-logo {
     display: grid;
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     place-items: center;
     flex: 0 0 auto;
     border-radius: 8px;
-    color: #101923;
-    font-size: 0.8rem;
+    background: var(--accent-dark);
+    color: #ffffff;
+    font-size: 0.82rem;
     font-weight: 800;
+    letter-spacing: 0.02em;
 }
 
-.storefront-logo.steam { background: #66c0f4; }
-.storefront-logo.epic { background: #f0f0f0; }
-.storefront-logo.gog { background: #a4d007; }
-.storefront-logo.humble { background: #f28b82; }
-.storefront-logo.greenman { background: #72c97d; }
+.storefront-logo.steam { background: #66c0f4; color: #101923; }
+.storefront-logo.epic { background: #f0f0f0; color: #101923; }
+.storefront-logo.gog { background: #a4d007; color: #101923; }
+.storefront-logo.humble { background: #f28b82; color: #101923; }
+.storefront-logo.greenman,
+.storefront-logo.greenmangaming { background: #72c97d; color: #101923; }
+.storefront-logo.fanatical { background: #ff9800; color: #101923; }
 
 .storefront-heading h3 {
     margin: 0;
-    font-size: 1rem;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: #ffffff;
 }
 
 .deal-price {
@@ -132,17 +210,25 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 7px;
+    background: rgba(16, 25, 35, 0.55);
 }
 
 .deal-price strong {
     color: var(--green);
-    font-size: 1.5rem;
+    font-size: 1.45rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
 }
 
 .regular-price {
     color: var(--muted);
-    font-size: 0.78rem;
+    font-size: 0.84rem;
     text-decoration: line-through;
+    opacity: 0.85;
+    font-variant-numeric: tabular-nums;
 }
 
 .deal-details {
@@ -154,12 +240,17 @@
 
 .deal-details dt {
     color: var(--muted);
-    font-size: 0.7rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
 }
 
 .deal-details dd {
-    margin: 2px 0 0;
-    font-size: 0.82rem;
+    margin: 3px 0 0;
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 600;
 }
 
 .discount {
@@ -168,77 +259,70 @@
 }
 
 .deal-link {
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     margin-top: auto;
-    padding: 9px 12px;
-    border-radius: 5px;
+    padding: 10px 14px;
+    border: 1px solid rgba(102, 192, 244, 0.35);
+    border-radius: 7px;
     background: var(--accent-dark);
-    color: white;
-    font-size: 0.82rem;
+    color: #ffffff;
+    font-size: 0.85rem;
     font-weight: 700;
     text-align: center;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
 }
 
 .deal-link:hover {
     background: var(--accent);
+    border-color: var(--accent);
     color: #101923;
+    transform: translateY(-1px);
 }
 
 .deals-empty {
-    padding: 28px 16px;
-    border-radius: 6px;
+    padding: 34px 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
     background: var(--surface);
     color: var(--muted);
     text-align: center;
 }
 
-.game-summary-footer {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 20px;
-}
-
-.game-summary-footer .game-description {
-    flex: 1 1 auto;
-}
-
-.game-details-wishlist-btn {
-    margin-left: auto;
-    padding: 9px 16px;
-    font-size: 0.86rem;
-    white-space: nowrap;
-}
-
+/* ================= RESPONSIVE BREAKPOINTS ================= */
 @media (max-width: 850px) {
+    .game-overview {
+        grid-template-columns: 180px minmax(0, 1fr);
+        padding: 22px;
+    }
+
     .deals-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
     .deals-page {
-        padding-top: 34px;
+        padding-top: 24px;
     }
 
     .game-overview {
-        grid-template-columns: 110px minmax(0, 1fr);
-        gap: 18px;
+        grid-template-columns: 112px minmax(0, 1fr);
+        gap: 16px;
         padding: 16px;
     }
 
     .game-summary h1 {
         margin-bottom: 12px;
-        font-size: 1.65rem;
+        font-size: 1.55rem;
     }
 
     .game-facts {
-        display: block;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 10px 12px;
         margin-bottom: 14px;
-    }
-
-    .game-facts div {
-        margin-top: 7px;
     }
 
     .game-description {
@@ -246,18 +330,21 @@
         font-size: 0.9rem;
     }
 
-    .deals-grid {
-        grid-template-columns: 1fr;
-    }
-
     .game-summary-footer {
         grid-column: 1 / -1;
         flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
+        align-items: stretch;
+        gap: 10px;
+        margin-top: 16px;
+        padding-top: 16px;
     }
 
+    .best-deal-cta,
     .game-details-wishlist-btn {
-        margin-left: 0;
+        width: 100%;
+    }
+
+    .deals-grid {
+        grid-template-columns: 1fr;
     }
 }

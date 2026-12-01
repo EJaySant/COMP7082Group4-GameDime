@@ -154,6 +154,25 @@ async function getDistinctPlatforms() {
     return platforms.filter(Boolean).sort();
 }
 
+async function getGenreCoverGames() {
+    return await gameCollection
+        .find(
+            {
+                igdbCoverURL: { $nin: [null, ""] }
+            },
+            {
+                projection: {
+                    title: 1,
+                    genres: 1,
+                    igdbCoverURL: 1,
+                    lowestDiscountedPriceUSD: 1,
+                    lowestRegularPriceUSD: 1
+                }
+            }
+        )
+        .toArray();
+}
+
 module.exports = {
     insert,
     update,
@@ -167,5 +186,6 @@ module.exports = {
     findFiltered,
     getDistinctGenres,
     getDistinctPlatforms,
-    findByISOCountryCode
+    findByISOCountryCode,
+    getGenreCoverGames
 };

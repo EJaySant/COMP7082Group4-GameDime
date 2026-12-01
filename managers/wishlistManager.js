@@ -169,14 +169,19 @@ class WishlistManager {
             throw new Error("Valid game data is required.");
         }
 
-        const normalizedGame = this.normalizeGame(rawGame);
-        const alreadySaved = await userRepository.isGameInWishlist(userId, normalizedGame.id);
+        const initialNormalized = this.normalizeGame(rawGame);
+        const alreadySaved = await userRepository.isGameInWishlist(userId, initialNormalized.id);
 
         if (alreadySaved) {
-            await userRepository.removeWishlistItem(userId, normalizedGame.id);
-            const wishlist = await userRepository.getWishlistByUserId(userId);
+            await userRepository.removeWishlistItem(userId, initialNormalized.id);
+            const wishlist = await this.getWishlist(userId);
             return { wishlisted: false, wishlist };
         } else {
+            const resolvedStore = await this.resolveStoreName(
+                initialNormalized.id,
+                rawGame.store ?? rawGame.storeName ?? ""
+            );
+            const normalizedGame = this.normalizeGame(rawGame, resolvedStore);
             await userRepository.addWishlistItem(userId, normalizedGame);
             const wishlist = await userRepository.getWishlistByUserId(userId);
             await this.notifyOnSaleGames(userId, wishlist);
