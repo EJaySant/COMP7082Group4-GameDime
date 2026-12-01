@@ -86,11 +86,12 @@ dealCards.forEach(card => {
     };
 
     card.addEventListener("click", event => {
-        if (event.target.closest("a")) return;
+        if (event.target.closest("a, button")) return;
         navigateToGame();
     });
 
     card.addEventListener("keydown", event => {
+        if (event.target.closest("a, button")) return;
         if (event.key !== "Enter" && event.key !== " ") return;
 
         event.preventDefault();
@@ -294,6 +295,16 @@ recommendationTabs.forEach(tab => {
 
 //     renderGames();
 // });
+
+document.querySelectorAll(".category-card, .price-card").forEach(card => {
+    if (card.dataset.color) {
+        card.style.setProperty("--tile-color", card.dataset.color);
+    }
+    if (card.dataset.image) {
+        card.style.setProperty("--tile-image", `url("${card.dataset.image}")`);
+        card.classList.add("has-tile-image");
+    }
+});
 
 
 renderCategories();

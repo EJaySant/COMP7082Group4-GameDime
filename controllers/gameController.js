@@ -1,6 +1,7 @@
 const gameManager = require('../managers/gameManager');
 const dealManager = require('../managers/dealManager');
 const userManager = require('../managers/userManager');
+const storefrontManager = require('../managers/storefrontManager');
 
 const CANDIDATE_FETCH_LIMIT = 2000;
 
@@ -99,6 +100,19 @@ async function getGames(req, res) {
             ? filteredGames.slice((safePage - 1) * limitNum, safePage * limitNum)
             : filteredGames;
 
+        const storefronts = await storefrontManager.getAllStorefronts();
+        const storefrontById = new Map(storefronts.map(s => [String(s.id), s.name]));
+
+        const allPageDeals = await Promise.all(
+            pageGames.map(async (g) => {
+                const gId = g._id || g.id;
+                const deals = gId ? await dealManager.getDealsForGame(gId) : [];
+                const cheapest = dealManager.pickCheapestDeal(deals);
+                return [String(gId), cheapest];
+            })
+        );
+        const cheapestDealByGameId = new Map(allPageDeals);
+
         const mappedGames = pageGames.map(game => {
             const genreList = Array.isArray(game.genres) && game.genres.length > 0
                 ? game.genres.join(", ")
@@ -124,6 +138,17 @@ async function getGames(req, res) {
                 ? `$${numericEffective.toFixed(2)}`
                 : "View Deals";
 
+            const gameKey = String(game._id || game.id);
+            const cheapestDeal = cheapestDealByGameId.get(gameKey);
+            const dealStoreName = cheapestDeal?.storefrontID
+                ? storefrontById.get(String(cheapestDeal.storefrontID))
+                : null;
+            const storeName =
+                dealStoreName ||
+                storefrontById.get(String(game.lrpStorefrontID || "")) ||
+                storefrontById.get(String(game.hdpStorefrontID || "")) ||
+                "Store unavailable";
+
             return {
                 id: game._id || game.id,
                 title: game.title || game.name,
@@ -133,7 +158,8 @@ async function getGames(req, res) {
                 rating: displayPrice,
                 regularPrice: hasDiscount ? `$${numericRegular.toFixed(2)}` : null,
                 released: releaseYear,
-                price: "View Deals"
+                price: "View Deals",
+                storeName: storeName
             };
         });
 
@@ -154,7 +180,7 @@ async function getGameById(req, res) {
     try {
         const game = await gameManager.getGameById(gameID);
         if (!game) {
-            return res.status(404).send('Game not found');
+            return res.status(404).render("view404");
         }
 
         await gameManager.incrementViewCounts(gameID);

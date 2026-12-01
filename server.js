@@ -61,9 +61,10 @@ app.get('/logout', (req, res) => {
 
 // Homepage.
 app.get("/", async (req, res) => {
-    const [categoryCards, deals, recommendedGames] = await Promise.all([
+    const [categoryCards, deals, priceCards, recommendedGames] = await Promise.all([
         dealController.getCategoryCards(),
         dealController.getDeals(),
+        dealController.getPriceCards(),
         req.session.userId ? gameManager.getRecommendedGames(req.session.userId) : null
     ]);
 
@@ -71,7 +72,8 @@ app.get("/", async (req, res) => {
         categoryCards,
         carouselCategories: categoryCards.length,
         deals,
-        recommendedGames
+        recommendedGames,
+        priceCards
     });
 });
 

@@ -5,7 +5,6 @@ const userRepository = require('../repositories/userRepository');
 const dealRepository = require('../repositories/dealRepository');
 const { Game } = require('../models/game');
 
-
 async function fetchIGDBGamesByTitleSearch(title) {
     const accessToken = await utils.getIGDBAccessToken();
     if (!accessToken) {
@@ -74,35 +73,6 @@ async function fetchIGDBGamesByTitleSearch(title) {
         return null;
     }
 }
-
-// Unused due to RAWG API being down.
-// async function fetchRAWGGames() {
-//     const rawgApiKey = process.env.RAWG_API_KEY;
-//     const rawgApiGamesUrl = `https://api.rawg.io/api/games?key=${rawgApiKey}`;
-
-//     try {
-
-//         const response = await fetch(rawgApiGamesUrl);
-//         if (!response.ok) {
-//             throw new Error(`Failed to fetch games from RAWG API: ${response.statusText}`);
-//         }
-//         const data = await response.json();
-//         const games = data.results.map(gameData => {
-//             return {
-//                 title: gameData.name,
-//                 genres: gameData.genres.map(genre => genre.name),
-//                 platform: gameData.platforms.map(platform => platform.platform.name),
-//                 rawgGameID: gameData.id
-//             };
-//         });
-
-//         return games;
-
-//     } catch (error) {
-//         console.error('Error scanning games:', error);
-//         return null;
-//     }
-// }
 
 async function updateGame(game) {
     return await gameRepository.update(game);
@@ -321,6 +291,10 @@ async function getRecommendedGames(userId) {
     };
 }
 
+async function getGenreCoverGames() {
+    return await gameRepository.getGenreCoverGames();
+}
+
 module.exports = {
     fetchIGDBGamesByTitleSearch,
     insertGame,
@@ -338,5 +312,6 @@ module.exports = {
     getDistinctPlatforms,
     resetDailyViewCounts,
     incrementViewCounts,
-    getRecommendedGames
+    getRecommendedGames,
+    getGenreCoverGames
 };

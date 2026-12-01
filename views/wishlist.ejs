@@ -5,12 +5,14 @@
 
 <main class="page-container">
     <% if (!locals.isLoggedIn) { %>
-        <section class="section">
-            <div class="empty-message" id="wishlist-login-required">
-                <p>Login/Register to use wishlist</p>
+        <section class="wishlist-gate">
+            <div class="empty-message wishlist-auth-card" id="wishlist-login-required">
+                <p class="eyebrow">MEMBER FEATURE</p>
+                <h2>Save games &amp; track price drops</h2>
+                <p class="wishlist-auth-subtext">Log in or create an account to build your wishlist and compare live deals.</p>
                 <div class="wishlist-auth-actions">
-                    <a href="/login" class="btn-deal">Login</a>
-                    <a href="/register" class="btn-deal">Register</a>
+                    <a href="/login" class="btn btn-primary">Login</a>
+                    <a href="/register" class="btn">Register</a>
                 </div>
             </div>
         </section>
@@ -39,7 +41,7 @@
             </div>
         </div>
 
-        <!-- Sort Toolbar (Filter/Search removed) -->
+        <!-- Sort Toolbar -->
         <div class="wishlist-toolbar">
             <div class="toolbar-sort">
                 <label for="wishlist-sort-select">Sort by:</label>
@@ -68,8 +70,8 @@
             <div id="game-list" class="game-list" aria-live="polite"></div>
 
             <div class="empty-message" id="wishlist-empty" style="display: none;">
-                <p>Wishlist a game to see it here.</p>
-                <a href="/browse" class="btn-deal">Browse Games</a>
+                <p>Your wishlist is currently empty. Browse games to start tracking deals.</p>
+                <a href="/browse" class="btn btn-primary wishlist-empty-cta">Browse Games</a>
             </div>
         </section>
     <% } %>

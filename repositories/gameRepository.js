@@ -279,6 +279,25 @@ async function incrementViewCounts(gameId) {
     );
 }
 
+async function getGenreCoverGames() {
+    return await gameCollection
+        .find(
+            {
+                igdbCoverURL: { $nin: [null, ""] }
+            },
+            {
+                projection: {
+                    title: 1,
+                    genres: 1,
+                    igdbCoverURL: 1,
+                    lowestDiscountedPriceUSD: 1,
+                    lowestRegularPriceUSD: 1
+                }
+            }
+        )
+        .toArray();
+}
+
 module.exports = {
     insert,
     update,
@@ -296,5 +315,6 @@ module.exports = {
     getDistinctGenres,
     getDistinctPlatforms,
     resetDailyViewCounts,
-    incrementViewCounts
+    incrementViewCounts,
+    getGenreCoverGames
 };
