@@ -1,3 +1,14 @@
+/**
+ * Manager for normalizing wishlist items, querying/toggling wishlists, and triggering sale notifications.
+ *
+ * Responsibilities:
+ * - Normalizes incoming game payloads into consistent wishlist entries with pricing, platform, store, and deal URL fields.
+ * - Retrieves user wishlists and toggles items on/off via `userRepository`.
+ * - Detects discounted items, deduplicates sent sale signatures per user in memory, triggers `emailManager`, and schedules periodic checks.
+ *
+ * Dependencies: ../repositories/userRepository, ./emailManager
+ * Used by: ../controllers/wishlistController, ../server.js, ../tests/wishlist/
+ */
 const userRepository = require("../repositories/userRepository");
 const emailManager = require("./emailManager");
 

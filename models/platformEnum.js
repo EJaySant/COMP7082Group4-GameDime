@@ -1,3 +1,13 @@
+/**
+ * Enum definitions and alias mappings for normalized gaming platforms across PC, console, mobile, and retro hardware.
+ *
+ * Responsibilities:
+ * - Defines a frozen `Platform` lookup of canonical slug identifiers (e.g., `pc`, `playstation-5`, `xbox-series-x`, `nintendo-switch`).
+ * - Maps shorthand names, display labels, and external API variants to `Platform` values via `platformAliases`.
+ *
+ * Dependencies: None
+ * Used by: ../managers/utils, ./initializationErrorHandler
+ */
 const Platform = Object.freeze({
     PC: 'pc',
     IOS: 'ios',

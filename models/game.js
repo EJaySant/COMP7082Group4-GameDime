@@ -1,3 +1,14 @@
+/**
+ * Domain model representing a video game entity with metadata, pricing summaries, platform/genre tags, and view metrics.
+ *
+ * Responsibilities:
+ * - Initializes game attributes including title, genres, platforms, country codes, release timestamp, and external IDs (IGDB, CheapShark).
+ * - Tracks lowest regular/discounted prices, highest discount percentage, associated storefront IDs, and total/daily view counts.
+ * - Exposes computed getters for `developer` (formatted company list or fallback), `coverURL`, and `releaseDate` (`Date` object).
+ *
+ * Dependencies: None
+ * Used by: ../repositories/gameRepository, ../managers/gameManager
+ */
 class Game {
     constructor(
         {

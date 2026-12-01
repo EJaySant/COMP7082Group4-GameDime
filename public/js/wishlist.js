@@ -1,3 +1,14 @@
+/**
+ * Client-side script for the wishlist page, handling wishlist loading, sorting, summary stats, row navigation, and item removal.
+ *
+ * Responsibilities:
+ * - Fetches the current user's wishlist from `/api/wishlist` and reloads the page on `401` responses.
+ * - Sorts items by date added, lowest price, highest discount, or title, and updates total count, on-sale count, total value, and empty-state visibility.
+ * - Sanitizes artwork URLs, formats prices and discount badges, and supports row click/keyboard navigation and `POST /api/wishlist/toggle` item removal.
+ *
+ * Dependencies: Browser DOM/Fetch APIs, /api/wishlist and /api/wishlist/toggle endpoints
+ * Used by: ../views/wishlist.ejs
+ */
 document.addEventListener("DOMContentLoaded", async () => {
     const listContainer = document.getElementById("game-list");
     if (!listContainer) return;

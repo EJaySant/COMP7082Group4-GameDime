@@ -1,3 +1,14 @@
+/**
+ * Client-side controller for the game catalog browse view, handling filtering, sorting, pagination, and card rendering.
+ *
+ * Responsibilities:
+ * - Reads initial filter/search/page parameters from URL query strings, syncs filter controls, and updates browser history via `pushState` and `popstate`.
+ * - Fetches paginated game results from `/api/browse` based on search query, genre, platform, price slider cap, and sort order.
+ * - Renders game cards with pricing, wishlist bookmark buttons, result counts, and first/prev/next/last/jump pagination controls.
+ *
+ * Dependencies: Browser DOM/Fetch/History APIs, /api/browse endpoint, window.GameDimeWishlist
+ * Used by: ../views/browse.ejs
+ */
 document.addEventListener("DOMContentLoaded", () => {
     const genreSelect = document.getElementById("genreFilter");
     const platformSelect = document.getElementById("platformFilter");

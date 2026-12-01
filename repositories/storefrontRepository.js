@@ -1,3 +1,13 @@
+/**
+ * MongoDB repository for persisting and querying `Storefront` documents and game-storefront mappings.
+ *
+ * Responsibilities:
+ * - Performs CRUD operations (`insert`, `update`, `remove`, `removeById`) on the `Storefront` collection and maps results to `Storefront` models.
+ * - Queries storefronts by all records, ID, case-insensitive name, platform, ISO country code, or associated game IDs via `StorefrontGame`.
+ *
+ * Dependencies: ../databaseConnection, ../models/storefront
+ * Used by: ../managers/storefrontManager
+ */
 const { database } = require("../databaseConnection");
 const { Storefront } = require("../models/storefront");
 

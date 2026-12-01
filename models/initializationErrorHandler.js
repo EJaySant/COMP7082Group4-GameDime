@@ -1,3 +1,13 @@
+/**
+ * Validation helper module for checking numeric bounds and domain enum membership during model initialization.
+ *
+ * Responsibilities:
+ * - Validates non-negative numbers and inclusive numeric ranges (`isNonNegativeNumber`, `isNumberBetween`).
+ * - Checks whether values belong to `Genre`, `Platform`, or `ISOCountryCode` enum definitions.
+ *
+ * Dependencies: ./genreEnum, ./platformEnum, ./isoCountryCodeEnum
+ * Used by: Domain model initialization/validation helpers
+ */
 const { Genre } = require('./genreEnum');
 const { Platform } = require('./platformEnum');
 const { ISOCountryCode } = require('./isoCountryCodeEnum');
@@ -23,9 +33,9 @@ function isValidISOCountryCode(value) {
 }
 
 module.exports = {
-    isNonNegativeNumber, 
-    isNumberBetween, 
-    isValidGenre, 
-    isValidPlatform, 
+    isNonNegativeNumber,
+    isNumberBetween,
+    isValidGenre,
+    isValidPlatform,
     isValidISOCountryCode
 };

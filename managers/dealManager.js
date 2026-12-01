@@ -1,3 +1,14 @@
+/**
+ * Manager for aggregating game deals from external APIs, syncing games/storefronts, and querying/selecting deals.
+ *
+ * Responsibilities:
+ * - Fetches deals from CheapShark and IsThereAnyDeal (ITAD), matches titles via IGDB, and upserts games and deals.
+ * - Supports scheduled periodic deal scans and queries deals by ID, game, storefront, discount sort, or price range.
+ * - Enriches deals with storefront metadata, builds discover tab lists, and selects the cheapest deal option.
+ *
+ * Dependencies: ../repositories/dealRepository, ./gameManager, ./storefrontManager, ./utils
+ * Used by: ../controllers/dealController, ../controllers/gameController, ../server.js
+ */
 const dealRepository = require('../repositories/dealRepository');
 const gameManager = require('./gameManager');
 const storefrontManager = require('./storefrontManager');

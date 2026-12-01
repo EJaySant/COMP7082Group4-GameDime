@@ -1,3 +1,14 @@
+/**
+ * MongoDB repository for persisting, querying, deduplicating, and aggregating `Deal` documents in the `Deal` collection.
+ *
+ * Responsibilities:
+ * - Performs CRUD operations (`insert`, `update`, `remove`, `removeById`) and paginated, ID, game, storefront, price-range, and discount-sorted queries mapped to `Deal` models.
+ * - Normalizes string and `ObjectId` game ID lookups and cleans up duplicate `(gameID, storefrontID)` deal entries via aggregation.
+ * - Computes minimum discounted prices and joins cheapest deal details with `Storefront` records across batches of game IDs.
+ *
+ * Dependencies: ../databaseConnection, ../models/deal, mongodb (ObjectId)
+ * Used by: ../managers/dealManager, ../managers/gameManager
+ */
 const { database } = require("../databaseConnection");
 const { Deal } = require("../models/deal");
 const { ObjectId } = require("mongodb");

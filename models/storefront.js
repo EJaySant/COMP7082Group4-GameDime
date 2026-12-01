@@ -1,3 +1,13 @@
+/**
+ * Domain model representing a digital game storefront and its CheapShark identifier.
+ *
+ * Responsibilities:
+ * - Initializes storefront `id`, `name`, and `cheapSharkStorefrontID` attributes.
+ * - Exposes `slug` (alphanumeric lowercase identifier derived from `name`) and `logo` (up to two uppercase initials).
+ *
+ * Dependencies: None
+ * Used by: ../repositories/storefrontRepository, ../managers/storefrontManager
+ */
 class Storefront {
     constructor(
         {

@@ -1,3 +1,14 @@
+/**
+ * Manager for composing and sending wishlist sale alert emails via Nodemailer.
+ *
+ * Responsibilities:
+ * - Looks up the target user and resolves one or more wishlisted game records by ID.
+ * - Formats plain-text and HTML email bodies containing links to `/game-deals/:id` pages.
+ * - Sends sale alert emails through a Gmail Nodemailer transporter configured via environment variables.
+ *
+ * Dependencies: dotenv, nodemailer, ../repositories/userRepository, ./gameManager
+ * Used by: ./wishlistManager, ../testEmail.js, ../tests/wishlist/wishlistSaleEmail.test.js
+ */
 require('dotenv').config();
 const nodemailer = require('nodemailer');
 const userRepository = require('../repositories/userRepository');
