@@ -93,6 +93,20 @@ async function removeWishlistItem(userId, gameId) {
     );
 }
 
+async function getUsersWithWishlists() {
+    const users = await userCollection
+        .find(
+            { "wishlist.0": { $exists: true } },
+            { projection: { _id: 1, wishlist: 1 } }
+        )
+        .toArray();
+
+    return users.map((user) => ({
+        userId: String(user._id),
+        wishlist: Array.isArray(user.wishlist) ? user.wishlist : []
+    }));
+}
+
 module.exports = {
     createUser,
     findByEmail,
@@ -101,5 +115,6 @@ module.exports = {
     getWishlistByUserId,
     isGameInWishlist,
     addWishlistItem,
-    removeWishlistItem
+    removeWishlistItem,
+    getUsersWithWishlists
 };
