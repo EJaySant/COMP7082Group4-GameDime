@@ -1,3 +1,14 @@
+/**
+ * Controller for handling game browsing, filtering, sorting, filter metadata, and game deal detail views.
+ *
+ * Responsibilities:
+ * - Queries and paginates games by search, genre, platform, price cap, and sort order, attaching cheapest deal and storefront data.
+ * - Renders individual game deal pages while recording view counts and updating viewed genres for authenticated sessions.
+ * - Exposes distinct genre and platform filter options and query endpoints by title, genre, platform, and ISO country code.
+ *
+ * Dependencies: ../managers/gameManager, ../managers/dealManager, ../managers/userManager, ../managers/storefrontManager
+ * Used by: ../server.js (GET /game-deals/:id, GET /api/browse, GET /api/filter-options, and query handlers)
+ */
 const gameManager = require('../managers/gameManager');
 const dealManager = require('../managers/dealManager');
 const userManager = require('../managers/userManager');

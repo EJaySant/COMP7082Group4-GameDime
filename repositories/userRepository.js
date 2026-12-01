@@ -1,3 +1,14 @@
+/**
+ * MongoDB repository for persisting and querying `User` documents and wishlist arrays in the `User` collection.
+ *
+ * Responsibilities:
+ * - Creates users and queries user records by email or ID (`ObjectId` conversion) mapped to `User` domain models.
+ * - Updates full user documents including `wishlist` and `viewedGenres`.
+ * - Manages wishlist operations (`getWishlistByUserId`, `isGameInWishlist`, `addWishlistItem`, `removeWishlistItem`) and queries users with non-empty wishlists (`getUsersWithWishlists`).
+ *
+ * Dependencies: dotenv, ../databaseConnection.js, ../models/user.js, mongodb (ObjectId)
+ * Used by: ../managers/userManager, ../managers/wishlistManager, ../controllers/userController
+ */
 require("dotenv").config();
 const { database } = require("../databaseConnection.js");
 const { User } = require("../models/user.js");
@@ -6,7 +17,6 @@ const { ObjectId } = require("mongodb");
 const mongodbDatabase = process.env.MONGODB_DATABASE;
 const userCollection = database.db(mongodbDatabase).collection("User");
 
-// the logs are good for now while we test, but should be removed later
 
 function toObjectId(userId) {
     return typeof userId === "string" ? new ObjectId(userId) : userId;
@@ -15,14 +25,14 @@ function toObjectId(userId) {
 async function createUser(userData) {
     const result = await userCollection.insertOne(userData);
     userData.id = result.insertedId;
-    //console.log(`Inserted user with ID: ${userData.id}`);
+    console.log(`Inserted user with ID: ${userData.id}`);
     return new User(userData);
 }
 
 async function findByEmail(email) {
     const result = await userCollection.findOne({ email });
     if (result) {
-        //console.log(`User found with email: ${email}`);
+        console.log(`User found with email: ${email}`);
         return new User(result);
     } else {
         console.log(`No user found with email: ${email}`);
@@ -34,10 +44,10 @@ async function findById(userId) {
     const objectId = typeof userId === 'string' ? new ObjectId(userId) : userId;
     const result = await userCollection.findOne({ _id: objectId });
     if (result) {
-        //console.log(`User found with ID: ${userId}`);
+        console.log(`User found with ID: ${userId}`);
         return new User(result);
     } else {
-        //console.log(`No user found with ID: ${userId}`);
+        console.log(`No user found with ID: ${userId}`);
         return null;
     }
 }
@@ -54,7 +64,7 @@ async function update(user) {
     };
 
     await userCollection.updateOne(
-        { _id: objectId }, 
+        { _id: objectId },
         { $set: userDocument }
     );
 }

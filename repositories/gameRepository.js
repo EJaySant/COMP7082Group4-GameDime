@@ -1,3 +1,14 @@
+/**
+ * MongoDB repository for persisting, querying, ranking, and updating `Game` documents in the `Game` collection.
+ *
+ * Responsibilities:
+ * - Performs CRUD operations (`insert`, `update`, `remove`, `removeById`) and queries by ID, page, title, genre/genres, platform, country code, or filter/sort/pagination criteria.
+ * - Ranks top games per genre by `cheapest`, `mostViewed`, or `trending` (daily-to-total view percentage aggregation), and retrieves distinct genres/platforms and cover game projections.
+ * - Increments `viewCount` and `dailyViewCount` per game and resets `dailyViewCount` across all documents.
+ *
+ * Dependencies: ../databaseConnection, ../models/game, mongodb (ObjectId)
+ * Used by: ../managers/gameManager, ../controllers/dealController
+ */
 const { database } = require("../databaseConnection");
 const { Game } = require("../models/game");
 const { ObjectId } = require("mongodb");
@@ -249,7 +260,7 @@ async function findTopByGenre(genre, ranking, limit) {
         .sort(sort)
         .limit(safeLimit)
         .toArray();
-    
+
     return results.map(result => new Game({
         ...result,
         id: result._id

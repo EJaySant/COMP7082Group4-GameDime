@@ -1,3 +1,14 @@
+/**
+ * Controller for assembling homepage deal, genre category, and price-tier card data.
+ *
+ * Responsibilities:
+ * - Fetches top discounted deals and resolves the cheapest deal per game along with game and storefront details.
+ * - Deduplicates and sorts game genres into category cards with normalized IGDB cover art.
+ * - Builds price-tier cards (All Prices, Under $5–$30) with fallback cover image selection.
+ *
+ * Dependencies: ../models/genreEnum, ../managers/dealManager, ../managers/gameManager, ../managers/storefrontManager
+ * Used by: ../server.js (GET / homepage route)
+ */
 const { Genre, categories } = require('../models/genreEnum');
 const dealManager = require('../managers/dealManager');
 const gameManager = require('../managers/gameManager');
@@ -56,7 +67,6 @@ async function getCategoryCards() {
         gameManager.getGenreCoverGames()
     ]);
 
-    // Deduplicate genres that only differ by case or trailing spaces (e.g. "Action" vs "action")
     const uniqueGenresMap = new Map();
     for (const rawGenre of rawGenres) {
         if (typeof rawGenre !== 'string') continue;
@@ -65,7 +75,6 @@ async function getCategoryCards() {
 
         const key = trimmed.toLowerCase();
         const existing = uniqueGenresMap.get(key);
-        // Prefer an already-capitalized label over an all-lowercase one
         if (!existing || (existing === existing.toLowerCase() && trimmed !== trimmed.toLowerCase())) {
             uniqueGenresMap.set(key, trimmed);
         }
@@ -118,14 +127,12 @@ async function getPriceCards() {
     ];
 
     return tiers.map((tier) => {
-        // First try to pick an unused game specifically inside this tier's sweet spot
         let pickedGame = coverGames.find((game) => {
             const price = getEffectivePrice(game);
             const url = normalizeCoverUrl(game.igdbCoverURL);
             return price !== null && price >= tier.min && price <= tier.max && !usedCovers.has(url);
         });
 
-        // Fallback to any unused game under the tier's max price
         if (!pickedGame) {
             pickedGame = coverGames.find((game) => {
                 const price = getEffectivePrice(game);
@@ -134,7 +141,6 @@ async function getPriceCards() {
             });
         }
 
-        // Final fallback: any game under the tier's max price even if cover was used elsewhere
         if (!pickedGame) {
             pickedGame = coverGames.find((game) => {
                 const price = getEffectivePrice(game);

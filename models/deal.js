@@ -1,3 +1,14 @@
+/**
+ * Domain model representing a storefront price listing and discount for a game.
+ *
+ * Responsibilities:
+ * - Initializes deal identifiers, regular/discounted USD prices, discount percentage, and external provider fields (CheapShark, ITAD).
+ * - Exposes `hasDiscount` to indicate whether a positive discount is active.
+ * - Resolves `dealURL` from an explicit URL or builds a CheapShark redirect URL from `cheapSharkDealID`.
+ *
+ * Dependencies: None
+ * Used by: ../repositories/dealRepository, ../managers/dealManager
+ */
 class Deal {
     constructor(
         {

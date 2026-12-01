@@ -1,3 +1,14 @@
+/**
+ * Global client module (`window.GameDimeWishlist`) managing wishlist bookmark button state, synchronization, and toggle actions across views.
+ *
+ * Responsibilities:
+ * - Lazily fetches and caches saved wishlist game IDs from `/api/wishlist` (`loadSavedIds`) and updates `.wishlist-bookmark-btn` elements (`syncButtons`, `setButtonState`).
+ * - Sends game metadata payloads to `POST /api/wishlist/toggle` (`toggleGame`), redirects unauthenticated (`401`) users to `/login`, and updates cached IDs and button ARIA/label states.
+ * - Intercepts capture-phase clicks on `.wishlist-bookmark-btn` elements to extract `data-game-*` attributes and prevent parent link navigation.
+ *
+ * Dependencies: Browser DOM/Fetch/Window APIs, /api/wishlist and /api/wishlist/toggle endpoints, /login route
+ * Used by: ./browse.js and EJS view templates containing `.wishlist-bookmark-btn` controls
+ */
 window.GameDimeWishlist = (() => {
     let savedIds = new Set();
     let loaded = false;
@@ -13,18 +24,17 @@ window.GameDimeWishlist = (() => {
                 savedIds = new Set(data.wishlist.map(item => String(item.id)));
             }
         } catch {
-            // Guest or offline
         }
         return savedIds;
     }
 
     function setButtonState(btn, isSaved) {
-    btn.classList.toggle("is-bookmarked", isSaved);
-    btn.setAttribute("aria-pressed", String(isSaved));
-    btn.setAttribute("aria-label", isSaved ? "Remove from wishlist" : "Add to wishlist");
-    btn.setAttribute("title", isSaved ? "Remove from wishlist" : "Add to wishlist");
-    btn.textContent = isSaved ? "In wishlist" : "Add to wishlist";
-}
+        btn.classList.toggle("is-bookmarked", isSaved);
+        btn.setAttribute("aria-pressed", String(isSaved));
+        btn.setAttribute("aria-label", isSaved ? "Remove from wishlist" : "Add to wishlist");
+        btn.setAttribute("title", isSaved ? "Remove from wishlist" : "Add to wishlist");
+        btn.textContent = isSaved ? "In wishlist" : "Add to wishlist";
+    }
 
     async function syncButtons() {
         const ids = await loadSavedIds();

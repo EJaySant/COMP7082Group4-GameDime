@@ -1,3 +1,14 @@
+/**
+ * Enum definitions, alias mappings, and category metadata for normalized video game genres.
+ *
+ * Responsibilities:
+ * - Defines a frozen `Genre` lookup of canonical slug values (e.g., `action`, `rpg`, `strategy`).
+ * - Maps external API genre variants and synonyms to `Genre` values via `genreAliases`.
+ * - Generates default `categories` display objects with formatted name, symbol, color, and description fields.
+ *
+ * Dependencies: None
+ * Used by: ../managers/utils, ../controllers/dealController
+ */
 const Genre = Object.freeze({
     ACTION: 'action',
     INDIE: 'indie',

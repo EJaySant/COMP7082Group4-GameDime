@@ -1,3 +1,13 @@
+/**
+ * Controller for handling user registration and session login views and form/API submissions.
+ *
+ * Responsibilities:
+ * - Renders registration and login pages and handles account creation redirects or error re-renders.
+ * - Authenticates user credentials via `userManager`, populates session identity fields, and returns JSON login status.
+ *
+ * Dependencies: ../managers/userManager
+ * Used by: ../server.js (/register and /login GET/POST routes)
+ */
 const userManager = require('../managers/userManager');
 
 class UserController {

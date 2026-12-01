@@ -1,3 +1,14 @@
+/**
+ * Manager for fetching IGDB game metadata, querying/updating games, tracking view counts, and generating recommendations.
+ *
+ * Responsibilities:
+ * - Searches IGDB by title and enriches results with genres, platforms, companies, country codes, and cover URLs as `Game` models.
+ * - Provides game CRUD, filtered/paginated queries, distinct genre/platform lookups, and cover game selection via `gameRepository`.
+ * - Tracks daily and total view counts, schedules daily view resets, and builds personalized genre-mixed recommendations.
+ *
+ * Dependencies: dotenv, ./utils, ../repositories/gameRepository, ../repositories/userRepository, ../repositories/dealRepository, ../models/game
+ * Used by: ./dealManager, ./emailManager, ../controllers/dealController, ../controllers/gameController, ../server.js
+ */
 require('dotenv').config();
 const utils = require('./utils');
 const gameRepository = require('../repositories/gameRepository');

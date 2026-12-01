@@ -1,3 +1,14 @@
+/**
+ * Controller for handling storefront lookup and filtering JSON endpoints.
+ *
+ * Responsibilities:
+ * - Retrieves all storefronts or a single storefront by ID, returning 404 when not found.
+ * - Filters and returns storefronts as JSON by name, platform, ISO country code, or game ID.
+ * - Handles manager exceptions and responds with standard 500 error payloads on failure.
+ *
+ * Dependencies: ../managers/storefrontManager
+ * Used by: Storefront API route handlers
+ */
 const storefrontMananger = require('../managers/storefrontManager');
 
 async function getStorefronts(req, res) {
