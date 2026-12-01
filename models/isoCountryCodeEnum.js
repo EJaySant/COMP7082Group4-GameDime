@@ -1,3 +1,13 @@
+/**
+ * Enum mappings for ISO 3166-1 alpha-2 country codes and numeric-to-alpha-2 country lookups.
+ *
+ * Responsibilities:
+ * - Defines a frozen `ISOCountryCode` map of two-letter country codes (`AD` through `ZW`).
+ * - Maps three-digit ISO numeric country codes (such as those returned by IGDB company records) to `ISOCountryCode` values.
+ *
+ * Dependencies: None
+ * Used by: ../managers/utils, ./initializationErrorHandler
+ */
 const ISOCountryCode = Object.freeze({
     AD: 'AD', AE: 'AE', AF: 'AF', AG: 'AG', AI: 'AI', AL: 'AL', AM: 'AM', AO: 'AO', AQ: 'AQ', AR: 'AR', AS: 'AS', AT: 'AT', AU: 'AU', AW: 'AW', AX: 'AX', AZ: 'AZ',
     BA: 'BA', BB: 'BB', BD: 'BD', BE: 'BE', BF: 'BF', BG: 'BG', BH: 'BH', BI: 'BI', BJ: 'BJ', BL: 'BL', BM: 'BM', BN: 'BN', BO: 'BO', BQ: 'BQ', BR: 'BR', BS: 'BS', BT: 'BT', BV: 'BV', BW: 'BW', BY: 'BY', BZ: 'BZ',
@@ -54,7 +64,7 @@ const ISONumericCountryCode = Object.freeze({
     '850': ISOCountryCode.VI, '854': ISOCountryCode.BF, '858': ISOCountryCode.UY, '860': ISOCountryCode.UZ, '862': ISOCountryCode.VE, '876': ISOCountryCode.WF, '882': ISOCountryCode.WS, '887': ISOCountryCode.YE, '894': ISOCountryCode.ZM
 });
 
-module.exports = { 
-    ISOCountryCode, 
-    ISONumericCountryCode 
+module.exports = {
+    ISOCountryCode,
+    ISONumericCountryCode
 };

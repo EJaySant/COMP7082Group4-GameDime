@@ -1,3 +1,14 @@
+/**
+ * Express entry point configuring middleware, sessions, periodic wishlist sale checks, page/API routes, and 404 handling for GameDime.
+ *
+ * Responsibilities:
+ * - Configures EJS views, static asset paths (`/css`, `/js`), body parsers, session middleware, and `res.locals.username`.
+ * - Registers authentication routes (`/register`, `/login`, `/logout`), home dashboard rendering (`/`), game detail (`/game-deals/:id`), wishlist routes (`/wishlist`, `/api/wishlist`, `/api/wishlist/toggle`), catalog browsing (`/browse`, `/api/browse`, `/api/filter-options`), and fallback `404` rendering (`view404`).
+ * - Starts the 24-hour periodic wishlist sale notification job and listens on `process.env.PORT || 8000`.
+ *
+ * Dependencies: dotenv, path, express, express-session, ./managers/dealManager, ./managers/gameManager, ./controllers/gameController, ./controllers/dealController, ./controllers/userController, ./controllers/wishlistController, ./managers/wishlistManager
+ * Used by: Application runtime (`node server.js`)
+ */
 require("dotenv").config();
 
 const path = require("path");
@@ -5,30 +16,28 @@ const express = require("express");
 const session = require("express-session");
 
 const dealManager = require("./managers/dealManager");
+const gameManager = require("./managers/gameManager");
 const gameController = require("./controllers/gameController");
 const dealController = require("./controllers/dealController");
 const userController = require('./controllers/userController');
+const wishlistController = require("./controllers/wishlistController");
+const wishlistManager = require("./managers/wishlistManager");
 
 const app = express();
 const PORT = process.env.PORT || 8000;
 
-// Secrets START
 const rawgApiKey = process.env.RAWG_API_KEY;
 const mongodbHost = process.env.MONGODB_HOST;
 const mongodbUser = process.env.MONGODB_USER;
 const mongodbPassword = process.env.MONGODB_PASSWORD;
 const mongodbDatabase = process.env.MONGODB_DATABASE;
-// Secrets END
 
-// Configure EJS templates.
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
-// Serve CSS and JavaScript from the public folder.
 app.use("/css", express.static(path.join(__dirname, "public", "css")));
 app.use("/js", express.static(path.join(__dirname, "public", "js")));
 
-// Middleware for parsing form data and sessions
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(session({
@@ -42,7 +51,6 @@ app.use((req, res, next) => {
     next();
 });
 
-// User Authentication Routes
 app.get('/register', (req, res) => userController.getRegister(req, res));
 app.post('/register', (req, res) => userController.postRegister(req, res));
 app.get('/login', (req, res) => userController.getLogin(req, res));
@@ -55,153 +63,38 @@ app.get('/logout', (req, res) => {
 });
 
 // dealManager.scanDealsPeriodicallyHours(24);
+// gameManager.resetDailyViewCounts(); 
+wishlistManager.notifyPeriodicallyHours(24);
 
-// Homepage.
 app.get("/", async (req, res) => {
+    const [categoryCards, deals, priceCards, recommendedGames] = await Promise.all([
+        dealController.getCategoryCards(),
+        dealController.getDeals(),
+        dealController.getPriceCards(),
+        req.session.userId ? gameManager.getRecommendedGames(req.session.userId) : null
+    ]);
+
     res.render("home", {
-        // discoverTabs: dealController.getDiscoverTabs(),
-        categoryCards: dealController.getCategoryCards(),
-        carouselCategories: dealController.getCategoryCount(),
-        deals: await dealController.getDeals()
+        categoryCards,
+        carouselCategories: categoryCards.length,
+        deals,
+        recommendedGames,
+        priceCards
     });
 });
 
 
-
 app.get("/game-deals/:id", gameController.getGameById);
 
-
-app.get("/wishlist", (req, res) => {
-    res.render("wishlist");
-});
+app.get("/wishlist", (req, res) => wishlistController.getWishlistPage(req, res));
+app.get("/api/wishlist", (req, res) => wishlistController.getWishlist(req, res));
+app.post("/api/wishlist/toggle", (req, res) => wishlistController.toggleWishlistItem(req, res));
 
 app.get("/browse", (req, res) => {
     res.render("browse");
 });
 
 app.get("/api/filter-options", gameController.getFilterOptions);
-
-// app.get("/api/games", async (req, res) => {
-//     try {
-//         const title = req.query.title?.trim();
-
-//         if (!title) {
-//             return res.status(400).json({
-//                 error: "Please provide a game title to search for."
-//             });
-//         }
-
-//         const headers = {
-//             "User-Agent": "GameDime/1.0"
-//         };
-
-//         async function fetchCheapShark(url) {
-//             const response = await fetch(url, {
-//                 headers,
-//                 signal: AbortSignal.timeout(10000)
-//             });
-
-//             if (!response.ok) {
-//                 throw new Error(
-//                     `CheapShark returned status ${response.status}`
-//                 );
-//             }
-
-//             return response.json();
-//         }
-
-//         // 1. Search for games by title.
-//         const searchUrl = new URL(
-//             "https://www.cheapshark.com/api/1.0/games"
-//         );
-
-//         searchUrl.searchParams.set("title", title);
-//         searchUrl.searchParams.set("limit", "10");
-
-//         const games = await fetchCheapShark(searchUrl);
-
-//         if (games.length === 0) {
-//             return res.json([]);
-//         }
-
-//         // 2. Look up all deals for these games in one request.
-//         const detailsUrl = new URL(
-//             "https://www.cheapshark.com/api/1.0/games"
-//         );
-
-//         detailsUrl.searchParams.set(
-//             "ids",
-//             games.map(game => game.gameID).join(",")
-//         );
-
-//         // 3. Get the store ID-to-name mapping.
-//         const storesUrl = new URL(
-//             "https://www.cheapshark.com/api/1.0/stores"
-//         );
-
-//         const [details, stores] = await Promise.all([
-//             fetchCheapShark(detailsUrl),
-//             fetchCheapShark(storesUrl)
-//         ]);
-
-//         const storeNames = Object.fromEntries(
-//             stores.map(store => [
-//                 store.storeID,
-//                 store.storeName
-//             ])
-//         );
-
-//         // 4. Return each game with its cheapest available deal.
-//         const results = games.map(game => {
-//             const gameDetails = details[game.gameID];
-
-//             const deals = gameDetails?.deals || [];
-
-//             const cheapestDeal = deals.reduce((lowest, deal) => {
-//                 if (
-//                     !lowest ||
-//                     Number(deal.price) < Number(lowest.price)
-//                 ) {
-//                     return deal;
-//                 }
-
-//                 return lowest;
-//             }, null);
-
-//             const dealID =
-//                 cheapestDeal?.dealID || game.cheapestDealID;
-
-//             const storeID = cheapestDeal?.storeID;
-
-//             return {
-//                 gameID: game.gameID,
-//                 title: game.external,
-//                 thumbnail: game.thumb,
-//                 cheapestPrice: cheapestDeal
-//                     ? cheapestDeal.price
-//                     : game.cheapest,
-//                 storeID: storeID || null,
-//                 storeName: storeID
-//                     ? storeNames[storeID] || "Unknown store"
-//                     : null,
-//                 dealID: dealID || null,
-//                 dealUrl: dealID
-//                     ? `https://www.cheapshark.com/redirect?dealID=${dealID}`
-//                     : null
-//             };
-//         });
-
-//         res.json(results);
-//     } catch (error) {
-//         console.error("CheapShark API error:", error.message);
-
-//         res.status(502).json({
-//             error: "Unable to retrieve games from CheapShark right now."
-//         });
-//     }
-// });
-
-// app.get("/api/discover", dealController.getDeals);
 
 app.get("/api/browse", gameController.getGames);
 

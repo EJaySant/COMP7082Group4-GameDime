@@ -4,58 +4,77 @@
 }) %>
 
 <main class="page-container">
-    <section class="welcome">
-        <p class="eyebrow">YOUR SAVED TITLES</p>
-        <h1>My <span>Wishlist</span></h1>
-        <p class="welcome-description">Keep track of your favorite games, check live price drops, and grab the best deals when they go on sale.</p>
-    </section>
+    <% if (!locals.isLoggedIn) { %>
+        <section class="wishlist-gate">
+            <div class="empty-message wishlist-auth-card" id="wishlist-login-required">
+                <p class="eyebrow">MEMBER FEATURE</p>
+                <h2>Save games &amp; track price drops</h2>
+                <p class="wishlist-auth-subtext">Log in or create an account to build your wishlist and compare live deals.</p>
+                <div class="wishlist-auth-actions">
+                    <a href="/login" class="btn btn-primary">Login</a>
+                    <a href="/register" class="btn">Register</a>
+                </div>
+            </div>
+        </section>
+    <% } else { %>
+        <section class="welcome">
+            <p class="eyebrow">YOUR SAVED TITLES</p>
+            <h1>My <span>Wishlist</span></h1>
+            <p class="welcome-description">
+                Keep track of your favorite games, check live price drops, and grab the best deals when they go on sale.
+            </p>
+        </section>
 
-    <!-- Wishlist Summary Stats Bar -->
-    <div class="wishlist-stats-bar">
-        <div class="stat-item">
-            <span class="stat-label">Total Games</span>
-            <span class="stat-value" id="stat-total">0</span>
-        </div>
-        <div class="stat-item">
-            <span class="stat-label">On Sale Now</span>
-            <span class="stat-value highlight" id="stat-on-sale">0</span>
-        </div>
-        <div class="stat-item">
-            <span class="stat-label">Total Value</span>
-            <span class="stat-value" id="stat-total-value">$0.00</span>
-        </div>
-    </div>
-
-    <!-- Controls / Filters / Search Toolbar -->
-    <div class="wishlist-toolbar">
-        <div class="toolbar-search">
-            <input type="text" id="wishlist-filter-input" placeholder="Filter wishlist..." aria-label="Filter wishlist games">
-        </div>
-        <div class="toolbar-sort">
-            <label for="wishlist-sort-select">Sort by:</label>
-            <select id="wishlist-sort-select">
-                <option value="date-added">Date Added</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="discount">Highest Discount</option>
-                <option value="name">Name</option>
-            </select>
-        </div>
-    </div>
-
-    <!-- Wishlist Game List Container -->
-    <section class="section">
-        <div class="results-heading">
-            <p id="results-count">Showing all wishlist items</p>
-        </div>
-        
-        <div class="game-list" id="wishlist-game-list">
-            <!-- Populated dynamically via wishlist.js with demo data -->
+        <!-- Wishlist Summary Stats Bar -->
+        <div class="wishlist-stats-bar">
+            <div class="stat-item">
+                <span class="stat-label">Total Games</span>
+                <span class="stat-value" id="stat-total">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">On Sale Now</span>
+                <span class="stat-value highlight" id="stat-on-sale">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Total Value</span>
+                <span class="stat-value" id="stat-total-value">$0.00</span>
+            </div>
         </div>
 
-        <div class="empty-message" id="wishlist-empty" style="display: none;">
-            Your wishlist is currently empty. Browse games and click the wishlist button to add some!
+        <!-- Sort Toolbar -->
+        <div class="wishlist-toolbar">
+            <div class="toolbar-sort">
+                <label for="wishlist-sort-select">Sort by:</label>
+                <select id="wishlist-sort-select">
+                    <option value="date-added">Date Added</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="discount">Highest Discount</option>
+                    <option value="name">Name</option>
+                </select>
+            </div>
         </div>
-    </section>
+
+        <!-- Wishlist Cards Container -->
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">SAVED DEALS</p>
+                    <h2>Wishlisted games</h2>
+                </div>
+            </div>
+
+            <div class="results-heading">
+                <p id="results-count">Showing all wishlist items</p>
+            </div>
+
+            <div id="game-list" class="game-list" aria-live="polite"></div>
+
+            <div class="empty-message" id="wishlist-empty" style="display: none;">
+                <p>Your wishlist is currently empty. Browse games to start tracking deals.</p>
+                <a href="/browse" class="btn btn-primary wishlist-empty-cta">Browse Games</a>
+            </div>
+        </section>
+    <% } %>
 </main>
 
 <%- include("templates/footer") %>

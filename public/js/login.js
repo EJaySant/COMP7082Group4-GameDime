@@ -1,7 +1,18 @@
+/**
+ * Client-side form handler for submitting user login credentials and displaying authentication feedback.
+ *
+ * Responsibilities:
+ * - Intercepts `#loginForm` submission and sends `{ email, password }` as JSON via `POST /login`.
+ * - Displays success feedback with the returned `username` and redirects to `/` after a 1-second delay.
+ * - Surfaces server validation/authentication errors or network failures in `#message`.
+ *
+ * Dependencies: Browser DOM/Fetch APIs, POST /login endpoint
+ * Used by: ../views/login.ejs
+ */
 const loginForm = document.getElementById("loginForm");
 const message = document.getElementById("message");
 
-loginForm.addEventListener("submit", async function(event) {
+loginForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     const email = document.getElementById("email").value;
@@ -24,10 +35,9 @@ loginForm.addEventListener("submit", async function(event) {
         if (response.ok) {
             message.style.color = "green";
             message.textContent = `Login successful! Welcome ${data.username}`;
-            
-            // Redirect to home/dashboard after a brief moment
+
             setTimeout(() => {
-                window.location.href = "/"; 
+                window.location.href = "/";
             }, 1000);
         } else {
             message.style.color = "red";

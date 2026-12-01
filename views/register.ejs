@@ -1,56 +1,67 @@
 <%- include("templates/header", {
-    styles: ["/css/register.css"],
+    styles: ["/css/auth.css"]
 }) %>
 
-<body class="register-page">
-    <main class="register-container">
-        <h1 class="register-title">GameDime Register</h1>
+<main class="page-container auth-page">
+    <section class="auth-card" aria-labelledby="register-title">
+        <div class="auth-header">
+            <p class="eyebrow">JOIN GAMEDIME</p>
+            <h1 id="register-title">Create an <span>Account</span></h1>
+            <p class="auth-subtitle">Build your wishlist and compare live game deals across storefronts.</p>
+        </div>
 
         <% if (locals.error && error) { %>
-            <p id="message" role="status" style="color: red;"><%= error %></p>
+            <p id="message" role="status" class="auth-message is-error"><%= error %></p>
         <% } else { %>
-            <p id="message" role="status"></p>
+            <p id="message" role="status" class="auth-message"></p>
         <% } %>
 
-        <form id="registerForm" action="/register" method="POST">
-            <label for="username">Username:</label>
-            <input
-                type="text"
-                id="username"
-                name="username"
-                autocomplete="username"
-                required
-            >
+        <form id="registerForm" class="auth-form" action="/register" method="POST">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Choose a display name"
+                    autocomplete="username"
+                    required
+                >
+            </div>
 
-            <br><br>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="you@example.com"
+                    autocomplete="email"
+                    required
+                >
+            </div>
 
-            <label for="email">Email:</label>
-            <input
-                type="email"
-                id="email"
-                name="email"
-                autocomplete="email"
-                required
-            >
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Create a password"
+                    autocomplete="new-password"
+                    required
+                >
+            </div>
 
-            <br><br>
-
-            <label for="password">Password:</label>
-            <input
-                type="password"
-                id="password"
-                name="password"
-                autocomplete="new-password"
-                required
-            >
-
-            <br><br>
-
-            <button type="submit" id="registerButton">Register</button>
+            <button type="submit" id="registerButton" class="btn btn-primary auth-submit-btn">
+                Register
+            </button>
         </form>
 
-        <p>Already have an account? <a href="/login">Login</a></p>
-    </main>
-</body>
+        <p class="auth-switch">
+            Already have an account? <a href="/login">Login</a>
+        </p>
+    </section>
+</main>
 
 <%- include("templates/footer") %>

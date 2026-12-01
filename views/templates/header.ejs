@@ -3,31 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Discover games and compare prices with GameDime.">
-    <title>GameDime — Find Your Next Game for Less</title>
+    <title>GameDime</title>
     <link rel="stylesheet" href="/css/style.css">
-    <% if (typeof styles !== 'undefined') { %>
-        <% styles.forEach(style => { %>
-            <link rel="stylesheet" href="<%= style %>">
+    <% if (typeof styles !== "undefined" && Array.isArray(styles)) { %>
+        <% styles.forEach((stylePath) => { %>
+            <link rel="stylesheet" href="<%= stylePath %>">
         <% }); %>
     <% } %>
-    <% if (typeof scripts !== 'undefined') { %>
-        <% scripts.forEach(script => { %>
-            <script src="<%= script %>" defer></script>
+    <% if (typeof scripts !== "undefined" && Array.isArray(scripts)) { %>
+        <% scripts.forEach((scriptPath) => { %>
+            <script src="<%= scriptPath %>" defer></script>
         <% }); %>
     <% } %>
 </head>
 <body>
     <header class="navbar">
-        <a class="brand" href="/" aria-label="GameDime home">
-            <span class="brand-icon">G</span>
+        <a class="brand" href="/">
+            <span class="brand-icon" aria-hidden="true">GD</span>
             <span>Game<span class="brand-highlight">Dime</span></span>
         </a>
 
         <nav class="main-nav" aria-label="Main navigation">
             <a class="nav-link" href="/">Home</a>
             <a class="nav-link" href="/browse">Browse Games</a>
-            <a class="nav-link" href="/browse?sortBy=popularity">Deals</a>
             <a class="nav-link" href="/wishlist">Wishlist</a>
         </nav>
 
@@ -43,12 +41,27 @@
         </form>
 
         <div class="auth-nav">
-            <% if (typeof username !== 'undefined' && username) { %>
-                <span class="welcome-user">Welcome, <%= username %></span>
-                <a class="nav-link logout-btn" href="/logout">Logout</a>
+            <% if (typeof username !== "undefined" && username) { %>
+                <span class="welcome-user" title="Welcome, <%= username %>">
+                    Welcome, <strong class="welcome-username"><%= username %></strong>
+                </span>
+                <a class="nav-link auth-btn logout-btn" href="/logout">Logout</a>
             <% } else { %>
-                <a class="nav-link" href="/login">Login</a>
-                <a class="nav-link register-btn" href="/register">Register</a>
+                <a class="nav-link auth-btn login-btn" href="/login">Login</a>
+                <a class="nav-link auth-btn register-btn" href="/register">Register</a>
             <% } %>
         </div>
     </header>
+
+    <script>
+        (() => {
+            const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
+            document.querySelectorAll(".navbar .nav-link").forEach((link) => {
+                const linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, "") || "/";
+                if (linkPath === currentPath) {
+                    link.classList.add("active");
+                    link.setAttribute("aria-current", "page");
+                }
+            });
+        })();
+    </script>

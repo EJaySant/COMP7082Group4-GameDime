@@ -16,13 +16,23 @@
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "npm run test:unit && npm run test:auth && npm run test:wishlist && npm run test:e2e",
+    "test:unit": "vitest run tests/unit",
+    "test:auth": "node --test tests/auth/*.test.js",
+    "test:wishlist": "node --test tests/wishlist/*.test.js",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "dotenv": "^18.0.7",
     "ejs": "^7.0.1",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
-    "mongodb": "^7.8.0"
+    "mongodb": "^7.8.0",
+    "nodemailer": "^10.6.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "vitest": "^5.1.2"
   }
 }

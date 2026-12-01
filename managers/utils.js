@@ -1,3 +1,14 @@
+/**
+ * Utility helper module for IGDB authentication/queries, CheapShark rate-limited requests, and enum name mapping.
+ *
+ * Responsibilities:
+ * - Validates, caches, and fetches Twitch OAuth tokens for IGDB and throttles outgoing IGDB API requests.
+ * - Queries IGDB endpoints for genres, platforms, developer companies, ISO country codes, and 1080p cover URLs.
+ * - Normalizes external names into domain enum values via aliases/prefixes and rate-limits/retries CheapShark HTTP requests (`429`).
+ *
+ * Dependencies: ../models/genreEnum, ../models/platformEnum, ../models/isoCountryCodeEnum
+ * Used by: ./gameManager, ./dealManager, ./storefrontManager
+ */
 const { Genre, genreAliases } = require('../models/genreEnum');
 const { Platform, platformAliases } = require('../models/platformEnum');
 const { ISONumericCountryCode } = require('../models/isoCountryCodeEnum');
@@ -32,7 +43,7 @@ async function getIGDBAccessToken() {
     const clientId = process.env.IGDB_CLIENT_ID;
     const clientSecret = process.env.IGDB_CLIENT_SECRET;
     const tokenUrl = `https://id.twitch.tv/oauth2/token?client_id=${clientId}&client_secret=${clientSecret}&grant_type=client_credentials`;
-    
+
     try {
         const response = await fetch(tokenUrl, { method: 'POST' });
         if (!response.ok) {
@@ -61,7 +72,7 @@ function fetchIGDBRequest(url, options) {
         return fetch(url, options);
     });
 
-    igdbRequestQueue = request.catch(() => {});
+    igdbRequestQueue = request.catch(() => { });
     return request;
 }
 
@@ -304,7 +315,7 @@ function fetchCheapSharkRequest(url, options) {
         }
     });
 
-    cheapSharkRequestQueue = request.catch(() => {});
+    cheapSharkRequestQueue = request.catch(() => { });
     return request;
 }
 

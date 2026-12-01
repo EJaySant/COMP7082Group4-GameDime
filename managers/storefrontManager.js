@@ -1,3 +1,13 @@
+/**
+ * Manager for syncing and querying game storefronts from CheapShark and the repository layer.
+ *
+ * Responsibilities:
+ * - Fetches storefronts from the CheapShark API, inserts new storefronts, and ensures a Microsoft Store entry exists.
+ * - Exposes storefront CRUD and lookup operations by ID, name, platform, ISO country code, or game ID via `storefrontRepository`.
+ *
+ * Dependencies: ../repositories/storefrontRepository, ./utils, ../models/storefront
+ * Used by: ./dealManager, ../controllers/dealController, ../controllers/gameController, ../controllers/storefrontController
+ */
 const storefrontRepository = require('../repositories/storefrontRepository');
 const utils = require('./utils');
 const { Storefront } = require('../models/storefront');

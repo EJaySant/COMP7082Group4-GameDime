@@ -1,47 +1,82 @@
+<%
+    const cardGameId = String(deal.gameID || deal.id || "");
+    const dealThumb = deal.cheapSharkThumbnailURL || deal.coverURL || deal.igdbCoverURL || deal.thumbnail || "";
+    const hasDealRegularPrice =
+        deal.regularPriceUSD != null &&
+        !Number.isNaN(Number(deal.regularPriceUSD)) &&
+        deal.discountedPriceUSD != null &&
+        !Number.isNaN(Number(deal.discountedPriceUSD)) &&
+        Number(deal.regularPriceUSD) > Number(deal.discountedPriceUSD);
+    const externalDealUrl = deal.dealURL || deal.dealUrl || (deal.cheapSharkDealID ? `https://www.cheapshark.com/redirect?dealID=${deal.cheapSharkDealID}` : "");
+%>
+
 <article
     class="game-row"
-    role="link"
-    tabindex="0"
-    data-game-url="/game-deals/<%= encodeURIComponent(deal.gameID) %>"
+    <% if (cardGameId) { %>
+        role="link"
+        tabindex="0"
+        data-game-url="/game-deals/<%= encodeURIComponent(cardGameId) %>"
+    <% } %>
 >
     <div class="game-art">
-        <% if (deal.cheapSharkThumbnailURL) { %>
-            <img
-                src="<%= deal.cheapSharkThumbnailURL %>"
-                alt="<%= deal.title || 'Game' %> artwork"
-                loading="lazy"
-            >
+        <% if (dealThumb) { %>
+            <img src="<%= dealThumb %>" alt="<%= deal.title || 'Game' %> artwork" loading="lazy">
         <% } else { %>
-            No artwork
+            <span>No artwork</span>
         <% } %>
     </div>
 
     <div class="game-info">
         <h3><%= deal.title || 'Untitled game' %></h3>
-        <div class="game-meta">PC game</div>
+        <div class="game-meta">
+            <span class="game-tag">PC game</span>
+            <span class="game-store-name"><%= deal.storeName || 'Store unavailable' %></span>
+        </div>
     </div>
 
-    <span class="game-discount"<%= deal.discountPercent ? '' : ' hidden' %>>
-        <%= deal.discountPercent ? `${Number(deal.discountPercent).toFixed(0)}%` : '' %>
-    </span>
+    <div class="game-deal-pricing">
+        <span class="game-discount"<%= deal.discountPercent && Number(deal.discountPercent) > 0 ? '' : ' hidden' %>>
+            <%= deal.discountPercent && Number(deal.discountPercent) > 0 ? `-${Number(deal.discountPercent).toFixed(0)}%` : '' %>
+        </span>
 
-    <div class="game-price">
-        <strong>
-            <%= Number(deal.discountedPriceUSD) === 0
-                ? 'Free'
-                : deal.discountedPriceUSD == null
-                    ? 'Price unavailable'
-                    : `$${Number(deal.discountedPriceUSD).toFixed(2)} USD`
-            %>
-        </strong>
-        <span><%= deal.storeName || 'Store unavailable' %></span>
-        <% if (deal.cheapSharkDealID) { %>
+        <div class="game-price">
+            <% if (hasDealRegularPrice) { %>
+                <span class="regular-price">$<%= Number(deal.regularPriceUSD).toFixed(2) %></span>
+            <% } %>
+            <strong class="<%= Number(deal.discountedPriceUSD) === 0 ? 'free-price' : '' %>">
+                <%= Number(deal.discountedPriceUSD) === 0
+                    ? 'Free'
+                    : deal.discountedPriceUSD == null
+                        ? 'Price unavailable'
+                        : `$${Number(deal.discountedPriceUSD).toFixed(2)} USD` %>
+            </strong>
+        </div>
+    </div>
+
+    <div class="game-actions">
+        <% if (externalDealUrl) { %>
             <a
-                class="game-deal-link"
-                href="https://www.cheapshark.com/redirect?dealID=<%= deal.cheapSharkDealID %>"
+                class="btn btn-sm deal-external-btn"
+                href="<%= externalDealUrl %>"
                 target="_blank"
                 rel="noopener noreferrer"
             >View deal</a>
         <% } %>
+        <button
+            type="button"
+            class="wishlist-bookmark-btn"
+            data-game-id="<%= cardGameId %>"
+            data-game-title="<%= deal.title || 'Untitled game' %>"
+            data-game-platform="PC game"
+            data-game-store="<%= deal.storeName || 'Store unavailable' %>"
+            data-game-price="<%= deal.discountedPriceUSD ?? deal.price ?? 0 %>"
+            data-game-original-price="<%= deal.regularPriceUSD ?? deal.originalPrice ?? deal.discountedPriceUSD ?? 0 %>"
+            data-game-discount="<%= deal.discountPercent ?? '' %>"
+            data-game-deal-url="/game-deals/<%= encodeURIComponent(cardGameId) %>"
+            data-game-thumb="<%= dealThumb %>"
+            aria-pressed="false"
+            aria-label="Add to wishlist"
+            title="Add to wishlist"
+        >Add to wishlist</button>
     </div>
 </article>

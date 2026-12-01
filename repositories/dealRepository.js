@@ -1,3 +1,14 @@
+/**
+ * MongoDB repository for persisting, querying, deduplicating, and aggregating `Deal` documents in the `Deal` collection.
+ *
+ * Responsibilities:
+ * - Performs CRUD operations (`insert`, `update`, `remove`, `removeById`) and paginated, ID, game, storefront, price-range, and discount-sorted queries mapped to `Deal` models.
+ * - Normalizes string and `ObjectId` game ID lookups and cleans up duplicate `(gameID, storefrontID)` deal entries via aggregation.
+ * - Computes minimum discounted prices and joins cheapest deal details with `Storefront` records across batches of game IDs.
+ *
+ * Dependencies: ../databaseConnection, ../models/deal, mongodb (ObjectId)
+ * Used by: ../managers/dealManager, ../managers/gameManager
+ */
 const { database } = require("../databaseConnection");
 const { Deal } = require("../models/deal");
 const { ObjectId } = require("mongodb");
@@ -101,7 +112,7 @@ async function findByStorefrontId(storefrontId) {
 }
 
 async function findByMinMaxDiscountedPriceUSD(min, max) {
-    const cursor = dealCollection.find({discountedPriceUSD: { $gte: min, $lte: max }});
+    const cursor = dealCollection.find({ discountedPriceUSD: { $gte: min, $lte: max } });
     const results = await cursor.toArray();
     console.log(`Found ${results.length} storefront game(s) between ${min} and ${max} USD`);
     return results.map(result => new Deal({
@@ -132,9 +143,9 @@ async function removeDuplicateDeals() {
         let totalRemoved = 0;
 
         for (const group of duplicates) {
-            const sortedDocs = group.docs.sort(); 
-            
-            const keepId = sortedDocs.pop(); 
+            const sortedDocs = group.docs.sort();
+
+            const keepId = sortedDocs.pop();
             const duplicateIds = sortedDocs;
 
             if (duplicateIds.length > 0) {
@@ -149,6 +160,142 @@ async function removeDuplicateDeals() {
     }
 }
 
+function getGameIdLookupValues(gameIds) {
+    const lookupValues = [];
+    const seenLookup = new Set();
+
+    if (!Array.isArray(gameIds)) {
+        return lookupValues;
+    }
+
+    for (const rawId of gameIds) {
+        if (!rawId) continue;
+        const strId = String(rawId);
+
+        if (!seenLookup.has(`str:${strId}`)) {
+            seenLookup.add(`str:${strId}`);
+            lookupValues.push(strId);
+        }
+
+        if (ObjectId.isValid(strId)) {
+            const oid = new ObjectId(strId);
+            const oidStr = oid.toString();
+            if (!seenLookup.has(`oid:${oidStr}`)) {
+                seenLookup.add(`oid:${oidStr}`);
+                lookupValues.push(oid);
+            }
+        }
+    }
+
+    return lookupValues;
+}
+
+async function findMinDiscountedPriceByGameIds(gameIds) {
+    console.log("Inside findMinDiscountedPriceByGameIds, db:", mongodbDatabase, "ids:", Array.isArray(gameIds) ? gameIds.length : 0);
+    const lookupValues = getGameIdLookupValues(gameIds);
+    if (lookupValues.length === 0) {
+        return new Map();
+    }
+
+    const docs = await dealCollection.find(
+        { gameID: { $in: lookupValues } },
+        { projection: { gameID: 1, discountedPriceUSD: 1 } }
+    ).toArray();
+    console.log("Deal docs found in batch:", docs.length);
+
+    const priceMap = new Map();
+    for (const doc of docs) {
+        if (doc.gameID == null || doc.discountedPriceUSD == null) continue;
+        const priceNum = Number(doc.discountedPriceUSD);
+        if (Number.isNaN(priceNum) || priceNum < 0) continue;
+
+        const key = String(doc.gameID);
+        const existing = priceMap.get(key);
+        if (existing === undefined || priceNum < existing) {
+            priceMap.set(key, priceNum);
+        }
+    }
+
+    return priceMap;
+}
+
+async function findCheapestDealDetailsByGameIds(gameIds) {
+    const lookupValues = getGameIdLookupValues(gameIds);
+    if (lookupValues.length === 0) {
+        return new Map();
+    }
+
+    const deals = await dealCollection.aggregate([
+        { $match: { gameID: { $in: lookupValues } } },
+        {
+            $addFields: {
+                _gameKey: { $toString: "$gameID" },
+                _discountedPrice: {
+                    $convert: {
+                        input: "$discountedPriceUSD",
+                        to: "double",
+                        onError: null,
+                        onNull: null
+                    }
+                }
+            }
+        },
+        { $match: { _discountedPrice: { $ne: null } } },
+        { $sort: { _gameKey: 1, _discountedPrice: 1, _id: 1 } },
+        {
+            $group: {
+                _id: "$_gameKey",
+                deal: { $first: "$$ROOT" }
+            }
+        },
+        {
+            $lookup: {
+                from: "Storefront",
+                localField: "deal.storefrontID",
+                foreignField: "_id",
+                as: "storefront"
+            }
+        },
+        {
+            $unwind: {
+                path: "$storefront",
+                preserveNullAndEmptyArrays: true
+            }
+        },
+        {
+            $project: {
+                _id: 0,
+                gameID: "$_id",
+                discountedPriceUSD: "$deal._discountedPrice",
+                regularPriceUSD: "$deal.regularPriceUSD",
+                discountPercent: "$deal.discountPercent",
+                cheapSharkDealID: "$deal.cheapSharkDealID",
+                cheapSharkThumbnailURL: "$deal.cheapSharkThumbnailURL",
+                dealUrl: "$deal.dealUrl",
+                storeName: "$storefront.name"
+            }
+        }
+    ]).toArray();
+
+    return new Map(deals.map(deal => [String(deal.gameID), deal]));
+}
+
+async function findByPageSortedByDiscountPercent(pageNumber, pageSize) {
+    const pageSkips = (Math.max(pageNumber, 1) - 1) * pageSize;
+    const results = await dealCollection
+        .find()
+        .sort({ discountPercent: -1 })
+        .skip(pageSkips)
+        .limit(pageSize)
+        .toArray();
+
+    console.log(`Found ${results.length} storefront game(s) on page ${pageNumber} sorted by discount percent`);
+    return results.map(result => new Deal({
+        ...result,
+        id: result._id
+    }));
+}
+
 module.exports = {
     insert,
     update,
@@ -159,5 +306,8 @@ module.exports = {
     findByGameId,
     findByStorefrontId,
     findByMinMaxDiscountedPriceUSD,
+    findMinDiscountedPriceByGameIds,
+    findCheapestDealDetailsByGameIds,
+    findByPageSortedByDiscountPercent,
     removeDuplicateDeals
 };
