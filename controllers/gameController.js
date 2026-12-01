@@ -157,6 +157,8 @@ async function getGameById(req, res) {
             return res.status(404).send('Game not found');
         }
 
+        await gameManager.incrementViewCounts(gameID);
+
         if (req.session && req.session.userId) {
             const userId = req.session.userId;
             await userManager.updateUserViewedGenres(userId, game);

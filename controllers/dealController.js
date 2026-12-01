@@ -14,7 +14,7 @@ const storefrontManager = require('../managers/storefrontManager');
 // }
 
 async function getDeals() {
-    const deals = await dealManager.getDealsByPage(1, 10);
+    const deals = await dealManager.getDealsSortedByDiscountPercent(1, 10);
     const dealsWithGameNames = await Promise.all(deals.map(async (deal) => {
         const rawDeal = deal && typeof deal.toObject === 'function' ? deal.toObject() : deal;
         const gameId = rawDeal.gameID?._id || rawDeal.gameID;

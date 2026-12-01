@@ -1,6 +1,8 @@
 require('dotenv').config();
 const utils = require('./utils');
 const gameRepository = require('../repositories/gameRepository');
+const userRepository = require('../repositories/userRepository');
+const dealRepository = require('../repositories/dealRepository');
 const { Game } = require('../models/game');
 
 
@@ -119,13 +121,7 @@ async function getGames(page, pageSize) {
 }
 
 async function getGameById(id) {
-    const game = await gameRepository.findById(id);
-
-    game.viewCount = (game.viewCount || 0) + 1;
-    game.dailyViewCount = (game.dailyViewCount || 0) + 1;
-    await gameRepository.update(game);
-
-    return game;
+    return await gameRepository.findById(id);
 }
 
 async function getGamesByTitle(title) {
@@ -148,6 +144,10 @@ async function getFilteredGames({ query, sortCriteria, pageNum, limitNum }) {
     return await gameRepository.findFiltered({ query, sortCriteria, pageNum, limitNum });
 }
 
+async function getTopGamesByGenre(genre, ranking, limit) {
+    return await gameRepository.findTopByGenre(genre, ranking, limit);
+}
+
 async function getDistinctGenres() {
     return await gameRepository.getDistinctGenres();
 }
@@ -167,6 +167,160 @@ async function resetDailyViewCounts() {
     }, 24 * 60 * 60 * 1000);
 }
 
+async function incrementViewCounts(gameId) {
+    return await gameRepository.incrementViewCounts(gameId);
+}
+
+function getTrendingScore(game) {
+    const totalViews = game.viewCount || 0;
+    return totalViews > 0 ? ((game.dailyViewCount || 0) / totalViews) * 100 : 0;
+}
+
+function addNextGameFromGenre(games, genre, selected, compare) {
+    const nextGame = games
+        .filter(game =>
+            Array.isArray(game.genres) &&
+            game.genres.includes(genre) &&
+            !selected.has(String(game.id))
+        )
+        .sort(compare)[0];
+
+    if (!nextGame) {
+        return false;
+    }
+
+    selected.set(String(nextGame.id), nextGame);
+    return true;
+}
+
+function getMixedTopTen(games, genres, compare) {
+    const selected = new Map();
+    const quotas = [3, 2, 1, 1, 1, 1, 1];
+
+    genres.slice(0, 7).forEach((genre, index) => {
+        for (let i = 0; i < quotas[index] && selected.size < 10; i++) {
+            if (!addNextGameFromGenre(games, genre, selected, compare)) {
+                break;
+            }
+        }
+    })
+
+    while (selected.size < 10) {
+        let addedGame = false;
+
+        for (const genre of genres) {
+            if (selected.size >= 10) {
+                break;
+            }
+            addedGame = addNextGameFromGenre(games, genre, selected, compare) || addedGame;
+        }
+
+        if (!addedGame) {
+            break;
+        }
+    }
+
+    return [...selected.values()];
+}
+
+function getMixedLimits(genreCount) {
+    const limits = [3, 2, 1, 1, 1, 1, 1].slice(0, genreCount);
+
+    if (limits.length === 0) return limits;
+
+    let remaining = 10 - limits.reduce((sum, limit) => sum + limit, 0);
+    const priorityGenreCount = Math.min(2, limits.length);
+
+    for (let index = 0; remaining > 0; index += 1, remaining -= 1) {
+        limits[index % priorityGenreCount] += 1;
+    }
+
+    return limits;
+}
+
+async function getRecommendedGames(userId) {
+    const emptyResult = {
+        topGenre: null,
+        mixedCheapest: [],
+        mixedPopular: [],
+        topGenreCheapest: [],
+        topGenreTrending: []
+    };
+
+    if (!userId) return emptyResult;
+
+    const user = await userRepository.findById(userId);
+    if (!user) return emptyResult;
+
+    const rankedGenres = [...user.viewedGenres]
+        .filter(item => item.genre)
+        .sort((a, b) => {
+            const aTime = Date.parse(a.lastViewed) || 0;
+            const bTime = Date.parse(b.lastViewed) || 0;
+            return bTime - aTime;
+        })
+        .map(item => item.genre);
+
+    if (rankedGenres.length === 0) return emptyResult;
+
+    const genresToQuery = rankedGenres.slice(0, 7);
+    const topGenre = genresToQuery[0];
+    const genreLimits = getMixedLimits(genresToQuery.length);
+
+    const [gamesInGenres, popularByGenre, topGenreTrending] = await Promise.all([
+        gameRepository.findByGenres(genresToQuery),
+        Promise.all(genresToQuery.map((genre, index) =>
+            getTopGamesByGenre(genre, "mostViewed", genreLimits[index])
+        )),
+        getTopGamesByGenre(topGenre, "trending", 10)
+    ]);
+
+    const cheapestDealsByGameId = await dealRepository.findCheapestDealDetailsByGameIds(
+        gamesInGenres.map(game => game.id)
+    );
+
+    const withCurrentDeal = game => {
+        const recommendationDeal = cheapestDealsByGameId.get(String(game.id)) || null;
+
+        return {
+            ...game,
+            recommendationDeal,
+            recommendationPrice: recommendationDeal?.discountedPriceUSD ?? null
+        };
+    };
+
+    const cheapestCandidates = gamesInGenres
+        .map(withCurrentDeal)
+        .filter(game => game.recommendationPrice !== null);
+
+    const popularCandidates = popularByGenre.flat().map(withCurrentDeal);
+    const trendingCandidates = topGenreTrending.map(withCurrentDeal);
+
+    const byPrice = (a, b) =>
+        a.recommendationPrice - b.recommendationPrice;
+
+    const byViews = (a, b) =>
+        (b.viewCount || 0) - (a.viewCount || 0);
+
+    const byTrending = (a, b) =>
+        getTrendingScore(b) - getTrendingScore(a) ||
+        (b.dailyViewCount || 0) - (a.dailyViewCount || 0);
+
+    return {
+        topGenre,
+        mixedCheapest: getMixedTopTen(cheapestCandidates, rankedGenres, byPrice),
+        mixedPopular: getMixedTopTen(popularCandidates, rankedGenres, byViews),
+        topGenreCheapest: cheapestCandidates
+            .filter(game => game.genres.includes(topGenre))
+            .sort(byPrice)
+            .slice(0, 10),
+        topGenreTrending: trendingCandidates
+            .filter(game => game.genres.includes(topGenre))
+            .sort(byTrending)
+            .slice(0, 10)
+    };
+}
+
 module.exports = {
     fetchIGDBGamesByTitleSearch,
     insertGame,
@@ -179,7 +333,10 @@ module.exports = {
     getGamesByPlatform,
     getGamesByIsoCountryCode,
     getFilteredGames,
+    getTopGamesByGenre,
     getDistinctGenres,
     getDistinctPlatforms,
-    resetDailyViewCounts
+    resetDailyViewCounts,
+    incrementViewCounts,
+    getRecommendedGames
 };

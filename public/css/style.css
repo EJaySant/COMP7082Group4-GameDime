@@ -354,14 +354,16 @@ input:focus-visible {
 }
 
 
-.tabs {
+.tabs,
+.recommendation-tabs {
     display: flex;
     gap: 4px;
     overflow-x: auto;
     border-bottom: 1px solid var(--border);
 }
 
-.tab {
+.tab,
+.recommendation-tabs [role="tab"] {
     flex: 0 0 auto;
     padding: 13px 15px;
     border: 0;
@@ -372,12 +374,14 @@ input:focus-visible {
     white-space: nowrap;
 }
 
-.tab:hover {
+.tab:hover,
+.recommendation-tabs [role="tab"]:hover {
     color: white;
     background: rgba(102, 192, 244, 0.06);
 }
 
-.tab.active {
+.tab.active,
+.recommendation-tabs [role="tab"][aria-selected="true"] {
     border-bottom-color: var(--accent);
     color: white;
     background: linear-gradient(0deg, rgba(102, 192, 244, 0.13), transparent);
@@ -869,7 +873,8 @@ input:focus-visible {
         padding: 10px 8px;
     }
 
-    .tabs {
+    .tabs,
+    .recommendation-tabs {
         margin-right: -5.5%;
         padding-right: 5.5%;
     }
