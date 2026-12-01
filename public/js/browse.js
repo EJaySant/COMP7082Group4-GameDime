@@ -58,6 +58,11 @@ document.addEventListener("DOMContentLoaded", () => {
             : NaN;
         const price = !Number.isNaN(rawRatingPrice) ? rawRatingPrice : 0;
 
+        const rawRegularPrice = typeof game.regularPrice === "string"
+            ? parseFloat(game.regularPrice.replace(/[^0-9.]/g, ""))
+            : NaN;
+        const originalPrice = !Number.isNaN(rawRegularPrice) ? rawRegularPrice : price;
+
         return `
         <button
             type="button"
@@ -65,9 +70,9 @@ document.addEventListener("DOMContentLoaded", () => {
             data-game-id="${gameId}"
             data-game-title="${String(game.title || "Untitled game").replace(/"/g, "&quot;")}"
             data-game-platform="${String(game.platforms || "PC game").replace(/"/g, "&quot;")}"
-            data-game-store="Storefront"
+            data-game-store="${String(game.storeName || "Store unavailable").replace(/"/g, "&quot;")}"
             data-game-price="${price}"
-            data-game-original-price="${price}"
+            data-game-original-price="${originalPrice}"
             data-game-discount=""
             data-game-deal-url="/game-deals/${encodeURIComponent(gameId)}"
             data-game-thumb="${String(game.thumbnail || "").replace(/"/g, "&quot;")}"

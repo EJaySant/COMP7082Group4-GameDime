@@ -43,7 +43,7 @@
 
                 <div class="filter-group">
                     <div class="filter-header">
-                        <label>Max Price</label>
+                        <label for="priceSlider">Max Price</label>
                         <span id="priceDisplay">$100+</span>
                     </div>
                     <input type="range" id="priceSlider" min="0" max="100" step="5" value="100">
@@ -134,6 +134,7 @@
                 }
             });
         </script>
+        <%- include("templates/footer") %>
 </body>
 
 </html>

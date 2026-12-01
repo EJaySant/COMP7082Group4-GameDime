@@ -23,7 +23,7 @@
     const detailStore =
         firstStore?.name ||
         firstDeal?.storeName ||
-        "Storefront";
+        "Store unavailable";
 
     const detailPlatform = Array.isArray(game.platforms) && game.platforms.length > 0
         ? game.platforms[0]
@@ -34,38 +34,90 @@
         game.igdbCoverURL ||
         firstDeal?.cheapSharkThumbnailURL ||
         "";
+
+    const bestExternalDealUrl =
+        firstDeal?.dealURL ||
+        firstDeal?.dealUrl ||
+        (firstDeal?.cheapSharkDealID
+            ? `https://www.cheapshark.com/redirect?dealID=${firstDeal.cheapSharkDealID}`
+            : "");
+
+    const parsedReleaseDate = game.releaseDate ? new Date(game.releaseDate) : null;
+    const formattedReleaseDate =
+        parsedReleaseDate && !Number.isNaN(parsedReleaseDate.getTime())
+            ? new Intl.DateTimeFormat("en-US", {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+                timeZone: "UTC"
+            }).format(parsedReleaseDate)
+            : "Unknown";
+
+    const companyCountry =
+        Array.isArray(game.isoCountryCodes) && game.isoCountryCodes.length > 0
+            ? game.isoCountryCodes[0]
+            : "Unknown";
+
+    const platformList =
+        Array.isArray(game.platforms) && game.platforms.length > 0
+            ? game.platforms.join(", ")
+            : "PC";
 %>
 
 <main class="page-container deals-page">
+    <nav class="details-breadcrumb" aria-label="Breadcrumb">
+        <a href="/browse" class="back-link">← Back to Browse</a>
+    </nav>
+
     <section class="game-overview section" aria-labelledby="game-title">
         <div class="game-cover">
             <img
                 src="<%= game.coverURL || '/css/placeholder.jpg' %>"
-                alt="<%= game.title %> game cover"
+                alt="<%= game.title || 'Game' %> cover"
             >
         </div>
 
         <div class="game-summary">
             <p class="eyebrow">GAME DETAILS</p>
             <h1 id="game-title"><%= game.title || 'Untitled game' %></h1>
+
             <dl class="game-facts">
-                <div>
+                <div class="fact-item">
                     <dt>Developer</dt>
-                    <dd><%= game.developer %></dd>
+                    <dd><%= game.developer || 'Unknown' %></dd>
                 </div>
-                <div>
+                <div class="fact-item">
                     <dt>Company country</dt>
-                    <dd><%= game.isoCountryCodes[0] || 'Unknown' %></dd>
+                    <dd><%= companyCountry %></dd>
                 </div>
-                <div>
+                <div class="fact-item">
                     <dt>Released</dt>
-                    <dd><%= game.releaseDate || 'Unknown' %></dd>
+                    <dd><%= formattedReleaseDate %></dd>
+                </div>
+                <div class="fact-item">
+                    <dt>Platforms</dt>
+                    <dd><%= platformList %></dd>
                 </div>
             </dl>
+
+            <p class="game-description">
+                <%= game.description || 'No description available.' %>
+            </p>
+
             <div class="game-summary-footer">
-                <p class="game-description">
-                    <%= game.description || 'No description available.' %>
-                </p>
+                <% if (bestExternalDealUrl) { %>
+                    <a
+                        href="<%= bestExternalDealUrl %>"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn btn-primary best-deal-cta"
+                    >
+                        <%= Number(detailPrice) === 0
+                            ? `Get Free on ${detailStore}`
+                            : `Best Deal: $${Number(detailPrice).toFixed(2)} on ${detailStore}` %>
+                    </a>
+                <% } %>
+
                 <button
                     type="button"
                     class="wishlist-bookmark-btn game-details-wishlist-btn"

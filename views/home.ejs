@@ -1,116 +1,94 @@
 <%- include("templates/header", { scripts: ["/js/home.js", "/js/wishlistBookmark.js"] }) %>
 
-    <main class="page-container">
-        <section class="welcome">
-            <p class="eyebrow">YOUR NEXT ADVENTURE STARTS HERE</p>
-            <h1>Great games.<br><span>Better prices.</span></h1>
-            <p class="welcome-description">
-                Discover your next favourite game and find great deals
-                across digital game stores.
-            </p>
-        </section>
+<main class="page-container">
+    <section class="welcome">
+        <p class="eyebrow">YOUR NEXT ADVENTURE STARTS HERE</p>
+        <h1>Great games.<br><span>Better prices.</span></h1>
+        <p class="welcome-description">
+            Discover your next favourite game and find great deals
+            across digital game stores.
+        </p>
+        <div class="welcome-actions">
+            <a href="/browse" class="btn btn-primary">Browse All Games</a>
+            <a href="#price" class="btn">Explore Deals</a>
+        </div>
+    </section>
 
-        <section class="section discovery-section" id="discover">
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">EXPLORE WHAT'S PLAYING</p>
-                    <h2>Discover games</h2>
-                </div>
+    <section class="section discovery-section" id="discover">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">EXPLORE WHAT'S PLAYING</p>
+                <h2>Discover games</h2>
             </div>
+            <a href="/browse" class="btn btn-sm">View all deals →</a>
+        </div>
 
-            <!-- <div class="results-heading">
-                <p id="results-description">Popular New Releases</p>
-                <button type="button" class="text-button" id="clear-filters">
-                    Clear search
-                </button>
-            </div> -->
+        <div id="game-list" class="game-list" role="tabpanel" aria-live="polite">
+            <% deals.forEach((deal) => { %>
+                <%- include("templates/dealCard", { deal: deal }) %>
+            <% }); %>
+        </div>
+        <p id="empty-message" class="empty-message" hidden>
+            No games match these filters. Try another category or price range.
+        </p>
+    </section>
 
-            <div id="game-list" class="game-list" role="tabpanel" aria-labelledby="tab-new" aria-live="polite">
-                <% deals.forEach((deal)=> { %>
-                    <%- include("templates/dealCard", { deal: deal }) %>
-                        <% }); %>
+    <section class="section price-section" id="price">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">YOUR BUDGET, YOUR GAME</p>
+                <h2>Browse by price</h2>
             </div>
-            <p id="empty-message" class="empty-message" hidden>
-                No games match these filters. Try another category or price range.
-            </p>
-        </section>
+        </div>
 
-        <section class="section" id="browse">
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">FIND YOUR NEXT FAVOURITE</p>
-                    <h2>Browse by category</h2>
-                </div>
-                <div class="carousel-controls">
-                    <button class="icon-button" id="category-prev" type="button"
-                        aria-label="Previous categories">‹</button>
-                    <button class="icon-button" id="category-next" type="button" aria-label="Next categories">›</button>
-                </div>
-            </div>
-
-            <div class="category-window">
-                <div class="category-track" id="category-track">
-                    <% categoryCards.forEach((categoryCard)=> { %>
-                        <%- include("templates/categoryCard", { categoryCard: categoryCard }) %>
-                            <% }); %>
-                </div>
-            </div>
-            <div class="carousel-dots" id="category-dots" aria-label="Category carousel pages">
-                <% for (let index=0; index < Math.ceil(carouselCategories / 4); index++) { %>
-                    <button type="button" class="carousel-dot <%= index === 0 ? " active" : "" %>"
-                        data-page="<%= index %>"
-                            aria-label="Go to category page <%= index + 1 %>"
-                                aria-current="<%= index===0 ? "true" : "false" %>"
-                                    ></button>
-                    <% } %>
-            </div>
-        </section>
-
-        <section class="section price-section" id="price">
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">YOUR BUDGET, YOUR GAME</p>
-                    <h2>Browse by price</h2>
-                </div>
-            </div>
-
-            <div class="price-options" id="price-options">
-                <a href="/browse" class="price-card" data-symbol="$" style="--tile-color: #356c89">
+        <div class="price-options" id="price-options">
+            <% priceCards.forEach((priceCard) => { %>
+                <a
+                    href="<%= priceCard.href %>"
+                    class="price-card <%= priceCard.colorClass %><%= priceCard.imageUrl ? ' has-tile-image' : '' %>"
+                    <% if (priceCard.imageUrl) { %>style="--tile-image: url('<%= priceCard.imageUrl.replace(/'/g, "\\'") %>')"<% } %>
+                    data-symbol="$"
+                >
                     <span class="price-card-content">
-                        <h3>All Prices</h3>
-                        <p>Explore every budget</p>
+                        <h3><%= priceCard.title %></h3>
+                        <p><%= priceCard.subtitle %></p>
                     </span>
                 </a>
+            <% }); %>
+        </div>
+    </section>
 
-                <a href="/browse?maxPrice=5" class="price-card" data-symbol="$" style="--tile-color: #42704e">
-                    <span class="price-card-content">
-                        <h3>Under $5</h3>
-                        <p>Games for less</p>
-                    </span>
-                </a>
-
-                <a href="/browse?maxPrice=10" class="price-card" data-symbol="$" style="--tile-color: #28675e">
-                    <span class="price-card-content">
-                        <h3>Under $10</h3>
-                        <p>Affordable favourites</p>
-                    </span>
-                </a>
-
-                <a href="/browse?maxPrice=20" class="price-card" data-symbol="$" style="--tile-color: #634c89">
-                    <span class="price-card-content">
-                        <h3>Under $20</h3>
-                        <p>More games, less money</p>
-                    </span>
-                </a>
-
-                <a href="/browse?maxPrice=30" class="price-card" data-symbol="$" style="--tile-color: #865332">
-                    <span class="price-card-content">
-                        <h3>Under $30</h3>
-                        <p>Find your next game</p>
-                    </span>
-                </a>
+    <section class="section" id="browse">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">FIND YOUR NEXT FAVOURITE</p>
+                <h2>Browse by category</h2>
             </div>
-        </section>
-    </main>
+            <div class="carousel-controls">
+                <button class="icon-button" id="category-prev" type="button" aria-label="Previous categories">‹</button>
+                <button class="icon-button" id="category-next" type="button" aria-label="Next categories">›</button>
+            </div>
+        </div>
 
-    <%- include("templates/footer") %>
+        <div class="category-window">
+            <div class="category-track" id="category-track">
+                <% categoryCards.forEach((categoryCard) => { %>
+                    <%- include("templates/categoryCard", { categoryCard: categoryCard }) %>
+                <% }); %>
+            </div>
+        </div>
+        <div class="carousel-dots" id="category-dots" aria-label="Category carousel pages">
+            <% for (let index = 0; index < Math.ceil(carouselCategories / 4); index++) { %>
+                <button
+                    type="button"
+                    class="<%= index === 0 ? 'carousel-dot active' : 'carousel-dot' %>"
+                    data-page="<%= index %>"
+                    aria-label="Go to category page <%= index + 1 %>"
+                    aria-current="<%= index === 0 ? 'true' : 'false' %>"
+                ></button>
+            <% } %>
+        </div>
+    </section>
+</main>
+
+<%- include("templates/footer") %>
