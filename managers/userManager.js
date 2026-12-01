@@ -41,6 +41,25 @@ class UserManager {
         }
         return user;
     }
+
+    async updateUserViewedGenres(userId, game) {
+        const user = await userRepository.findById(userId);
+        const viewedGenres = user.viewedGenres || [];
+        const lastViewed = new Date().toISOString();
+
+        for (const genre of game.genres) {
+            const viewedGenre = viewedGenres.find(g => g.genre === genre);
+            
+            if (viewedGenre) {
+                viewedGenre.lastViewed = lastViewed;
+            } else {
+                viewedGenres.push({ genre: genre, lastViewed: lastViewed });
+            }
+        }
+
+        user.viewedGenres = viewedGenres;
+        await userRepository.update(user);
+    }
 }
 
 module.exports = new UserManager();
