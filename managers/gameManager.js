@@ -122,6 +122,7 @@ async function getGameById(id) {
     const game = await gameRepository.findById(id);
 
     game.viewCount = (game.viewCount || 0) + 1;
+    game.dailyViewCount = (game.dailyViewCount || 0) + 1;
     await gameRepository.update(game);
 
     return game;
@@ -155,6 +156,17 @@ async function getDistinctPlatforms() {
     return await gameRepository.getDistinctPlatforms();
 }
 
+async function resetDailyViewCounts() {
+    await gameRepository.resetDailyViewCounts().then(() => {
+        console.log('Daily view counts reset successfully.');
+    });
+    setInterval(async () => {
+        await gameRepository.resetDailyViewCounts().then(() => {
+            console.log('Daily view counts reset successfully.');
+        });
+    }, 24 * 60 * 60 * 1000);
+}
+
 module.exports = {
     fetchIGDBGamesByTitleSearch,
     insertGame,
@@ -168,5 +180,6 @@ module.exports = {
     getGamesByIsoCountryCode,
     getFilteredGames,
     getDistinctGenres,
-    getDistinctPlatforms
+    getDistinctPlatforms,
+    resetDailyViewCounts
 };

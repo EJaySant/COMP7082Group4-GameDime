@@ -5,6 +5,7 @@ const express = require("express");
 const session = require("express-session");
 
 const dealManager = require("./managers/dealManager");
+const gameManager = require("./managers/gameManager");
 const gameController = require("./controllers/gameController");
 const dealController = require("./controllers/dealController");
 const userController = require('./controllers/userController');
@@ -56,6 +57,7 @@ app.get('/logout', (req, res) => {
 });
 
 // dealManager.scanDealsPeriodicallyHours(24);
+// gameManager.resetDailyViewCounts(); 
 
 // Homepage.
 app.get("/", async (req, res) => {

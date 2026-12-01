@@ -24,7 +24,8 @@ async function insert(game) {
         igdbCoverURL: game.igdbCoverURL,
         cheapSharkGameID: game.cheapSharkGameID,
         itadGameID: game.itadGameID,
-        viewCount: game.viewCount
+        viewCount: game.viewCount,
+        dailyViewCount: game.dailyViewCount
     };
     const result = await gameCollection.insertOne(gameDocument);
     game.id = result.insertedId;
@@ -50,7 +51,8 @@ async function update(game) {
         igdbCoverURL: game.igdbCoverURL,
         cheapSharkGameID: game.cheapSharkGameID,
         itadGameID: game.itadGameID,
-        viewCount: game.viewCount
+        viewCount: game.viewCount,
+        dailyViewCount: game.dailyViewCount
     };
     const result = await gameCollection.updateOne({ _id: game.id }, { $set: gameDocument });
     console.log(`Updated ${result.modifiedCount} document(s)`);
@@ -156,6 +158,11 @@ async function getDistinctPlatforms() {
     return platforms.filter(Boolean).sort();
 }
 
+async function resetDailyViewCounts() {
+    const result = await gameCollection.updateMany({}, { $set: { dailyViewCount: 0 } });
+    console.log(`Reset daily view counts for ${result.modifiedCount} game(s)`);
+}
+
 module.exports = {
     insert,
     update,
@@ -166,8 +173,9 @@ module.exports = {
     findByTitle,
     findByGenre,
     findByPlatform,
+    findByISOCountryCode,
     findFiltered,
     getDistinctGenres,
     getDistinctPlatforms,
-    findByISOCountryCode
+    resetDailyViewCounts
 };
