@@ -42,6 +42,23 @@ async function findById(userId) {
     }
 }
 
+async function update(user) {
+    const objectId = toObjectId(user.id);
+
+    const userDocument = {
+        username: user.username,
+        email: user.email,
+        hashedPassword: user.hashedPassword,
+        wishlist: user.wishlist,
+        viewedGenres: user.viewedGenres
+    };
+
+    await userCollection.updateOne(
+        { _id: objectId }, 
+        { $set: userDocument }
+    );
+}
+
 async function getWishlistByUserId(userId) {
     const objectId = toObjectId(userId);
     const user = await userCollection.findOne(
@@ -94,6 +111,7 @@ module.exports = {
     createUser,
     findByEmail,
     findById,
+    update,
     getWishlistByUserId,
     isGameInWishlist,
     addWishlistItem,

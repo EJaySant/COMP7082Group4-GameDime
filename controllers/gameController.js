@@ -1,5 +1,6 @@
 const gameManager = require('../managers/gameManager');
 const dealManager = require('../managers/dealManager');
+const userManager = require('../managers/userManager');
 const storefrontManager = require('../managers/storefrontManager');
 
 const CANDIDATE_FETCH_LIMIT = 2000;
@@ -180,6 +181,13 @@ async function getGameById(req, res) {
         const game = await gameManager.getGameById(gameID);
         if (!game) {
             return res.status(404).render("view404");
+        }
+
+        await gameManager.incrementViewCounts(gameID);
+
+        if (req.session && req.session.userId) {
+            const userId = req.session.userId;
+            await userManager.updateUserViewedGenres(userId, game);
         }
 
         const deals = await dealManager.getDealsForGame(gameID);

@@ -295,6 +295,10 @@ async function getDealsByPage(pageNumber, pageSize) {
     return await dealRepository.findByPage(pageNumber, pageSize);
 }
 
+async function getDealsSortedByDiscountPercent(pageNumber, pageSize) {
+    return await dealRepository.findByPageSortedByDiscountPercent(pageNumber, pageSize);
+}
+
 async function getDiscoverDeals(tab, pageSize = 100) {
     if (!['sellers', 'specials', 'free'].includes(tab)) {
         return [];
@@ -381,6 +385,7 @@ module.exports = {
     getDealsByGameId,
     getDealsForGame,
     getDealsByPage,
+    getDealsSortedByDiscountPercent,
     getDiscoverDeals,
     getDealsByStorefrontId,
     getMinDiscountedPriceByGameIds,

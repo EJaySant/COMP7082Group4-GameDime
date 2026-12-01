@@ -5,6 +5,7 @@ class User {
         this.email = data.email;
         this.hashedPassword = data.hashedPassword;
         this.wishlist = Array.isArray(data.wishlist) ? data.wishlist : [];
+        this.viewedGenres = Array.isArray(data.viewedGenres) ? data.viewedGenres : [];
     }
 }
 

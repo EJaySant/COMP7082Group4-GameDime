@@ -23,7 +23,9 @@ async function insert(game) {
         igdbGameID: game.igdbGameID,
         igdbCoverURL: game.igdbCoverURL,
         cheapSharkGameID: game.cheapSharkGameID,
-        itadGameID: game.itadGameID
+        itadGameID: game.itadGameID,
+        viewCount: game.viewCount,
+        dailyViewCount: game.dailyViewCount
     };
     const result = await gameCollection.insertOne(gameDocument);
     game.id = result.insertedId;
@@ -48,7 +50,9 @@ async function update(game) {
         igdbGameID: game.igdbGameID,
         igdbCoverURL: game.igdbCoverURL,
         cheapSharkGameID: game.cheapSharkGameID,
-        itadGameID: game.itadGameID
+        itadGameID: game.itadGameID,
+        viewCount: game.viewCount,
+        dailyViewCount: game.dailyViewCount
     };
     const result = await gameCollection.updateOne({ _id: game.id }, { $set: gameDocument });
     console.log(`Updated ${result.modifiedCount} document(s)`);
@@ -101,9 +105,36 @@ async function findByTitle(title) {
 }
 
 async function findByGenre(genre) {
-    const cursor = gameCollection.find({ genre: { $regex: genre, $options: "i" } });
+    const cursor = gameCollection.find({ genres: genre });
     const results = await cursor.toArray();
     console.log(`Found ${results.length} game(s) with genre: ${genre}`);
+    return results.map(result => new Game({
+        ...result,
+        id: result._id
+    }));
+}
+
+async function findByGenres(genres) {
+    if (!Array.isArray(genres) || genres.length === 0) {
+        return [];
+    }
+
+    const results = await gameCollection.find(
+        { genres: { $in: genres } },
+        {
+            projection: {
+                title: 1,
+                genres: 1,
+                lowestRegularPriceUSD: 1,
+                lowestDiscountedPriceUSD: 1,
+                highestDiscountPercent: 1,
+                igdbCoverURL: 1,
+                viewCount: 1,
+                dailyViewCount: 1
+            }
+        }
+    ).toArray();
+
     return results.map(result => new Game({
         ...result,
         id: result._id
@@ -144,6 +175,87 @@ async function findFiltered({ query, sortCriteria, pageNum, limitNum }) {
     return { games, totalMatches };
 }
 
+async function findTopByGenre(genre, ranking, limit) {
+    const safeLimit = Math.max(1, Math.min(limit || 10, 50));
+    const filter = { genres: genre };
+
+    if (ranking === "trending") {
+        const results = await gameCollection.aggregate([
+            { $match: filter },
+            {
+                $addFields: {
+                    _totalViews: {
+                        $convert: {
+                            input: "$viewCount",
+                            to: "double",
+                            onError: 0,
+                            onNull: 0
+                        }
+                    },
+                    _dailyViews: {
+                        $convert: {
+                            input: "$dailyViewCount",
+                            to: "double",
+                            onError: 0,
+                            onNull: 0
+                        }
+                    }
+                }
+            },
+            {
+                $addFields: {
+                    _trendingScore: {
+                        $cond: [
+                            { $gt: ["$_totalViews", 0] },
+                            {
+                                $multiply: [
+                                    { $divide: ["$_dailyViews", "$_totalViews"] },
+                                    100
+                                ]
+                            },
+                            0
+                        ]
+                    }
+                }
+            },
+            { $sort: { _trendingScore: -1, _dailyViews: -1, title: 1 } },
+            { $limit: safeLimit },
+            { $project: { _totalViews: 0, _dailyViews: 0, _trendingScore: 0 } }
+        ]).toArray();
+
+        return results.map(result => new Game({
+            ...result,
+            id: result._id
+        }));
+    }
+
+    const sortOptions = {
+        cheapest: { lowestDiscountedPriceUSD: 1, title: 1 },
+        mostViewed: { viewCount: -1, title: 1 }
+    }
+
+    const sort = sortOptions[ranking];
+    if (!sort) {
+        throw new Error(`Invalid ranking option: ${ranking}`);
+    }
+
+
+    if (ranking === "cheapest") {
+        filter.lowestDiscountedPriceUSD = { $ne: null };
+    }
+
+    const results = await gameCollection
+        .find(filter)
+        .sort(sort)
+        .limit(safeLimit)
+        .toArray();
+    
+    return results.map(result => new Game({
+        ...result,
+        id: result._id
+    }));
+}
+
 async function getDistinctGenres() {
     const genres = await gameCollection.distinct("genres");
     return genres.filter(Boolean).sort();
@@ -152,6 +264,19 @@ async function getDistinctGenres() {
 async function getDistinctPlatforms() {
     const platforms = await gameCollection.distinct("platforms");
     return platforms.filter(Boolean).sort();
+}
+
+async function resetDailyViewCounts() {
+    const result = await gameCollection.updateMany({}, { $set: { dailyViewCount: 0 } });
+    console.log(`Reset daily view counts for ${result.modifiedCount} game(s)`);
+}
+
+async function incrementViewCounts(gameId) {
+    const id = ObjectId.isValid(gameId) ? new ObjectId(gameId) : gameId;
+    await gameCollection.updateOne(
+        { _id: id },
+        { $inc: { viewCount: 1, dailyViewCount: 1 } }
+    );
 }
 
 async function getGenreCoverGames() {
@@ -182,10 +307,14 @@ module.exports = {
     findByPage,
     findByTitle,
     findByGenre,
+    findByGenres,
     findByPlatform,
+    findByISOCountryCode,
     findFiltered,
+    findTopByGenre,
     getDistinctGenres,
     getDistinctPlatforms,
-    findByISOCountryCode,
+    resetDailyViewCounts,
+    incrementViewCounts,
     getGenreCoverGames
 };

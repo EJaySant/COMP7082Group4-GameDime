@@ -99,6 +99,24 @@ dealCards.forEach(card => {
     });
 });
 
+const recommendationTabs = [
+    ...document.querySelectorAll("[data-recommendation-tab]")
+];
+
+recommendationTabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+        recommendationTabs.forEach(otherTab => {
+            const selected = otherTab === tab;
+            otherTab.setAttribute("aria-selected", String(selected));
+            otherTab.tabIndex = selected ? 0 : -1;
+
+            const panel = document.getElementById(
+                otherTab.getAttribute("aria-controls")
+            );
+            panel.hidden = !selected;
+        });
+    });
+});
 
 // function formatPrice(price) {
 //     if (price === null || price === undefined) {

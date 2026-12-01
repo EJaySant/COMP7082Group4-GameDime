@@ -5,6 +5,7 @@ const express = require("express");
 const session = require("express-session");
 
 const dealManager = require("./managers/dealManager");
+const gameManager = require("./managers/gameManager");
 const gameController = require("./controllers/gameController");
 const dealController = require("./controllers/dealController");
 const userController = require('./controllers/userController');
@@ -57,21 +58,24 @@ app.get('/logout', (req, res) => {
 });
 
 // dealManager.scanDealsPeriodicallyHours(24);
+// gameManager.resetDailyViewCounts(); 
 wishlistManager.notifyPeriodicallyHours(24);
 
 // Homepage.
 app.get("/", async (req, res) => {
-    const [categoryCards, priceCards, deals] = await Promise.all([
+    const [categoryCards, deals, priceCards, recommendedGames] = await Promise.all([
         dealController.getCategoryCards(),
+        dealController.getDeals(),
         dealController.getPriceCards(),
-        dealController.getDeals()
+        req.session.userId ? gameManager.getRecommendedGames(req.session.userId) : null
     ]);
 
     res.render("home", {
         categoryCards,
         carouselCategories: categoryCards.length,
-        priceCards,
-        deals
+        deals,
+        recommendedGames,
+        priceCards
     });
 });
 

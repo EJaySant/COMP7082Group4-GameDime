@@ -149,14 +149,13 @@ async function removeDuplicateDeals() {
     }
 }
 
-async function findMinDiscountedPriceByGameIds(gameIds) {
-    console.log("Inside findMinDiscountedPriceByGameIds, db:", mongodbDatabase, "ids:", gameIds.length);
-    if (!Array.isArray(gameIds) || gameIds.length === 0) {
-        return new Map();
-    }
-
+function getGameIdLookupValues(gameIds) {
     const lookupValues = [];
     const seenLookup = new Set();
+
+    if (!Array.isArray(gameIds)) {
+        return lookupValues;
+    }
 
     for (const rawId of gameIds) {
         if (!rawId) continue;
@@ -175,6 +174,16 @@ async function findMinDiscountedPriceByGameIds(gameIds) {
                 lookupValues.push(oid);
             }
         }
+    }
+
+    return lookupValues;
+}
+
+async function findMinDiscountedPriceByGameIds(gameIds) {
+    console.log("Inside findMinDiscountedPriceByGameIds, db:", mongodbDatabase, "ids:", Array.isArray(gameIds) ? gameIds.length : 0);
+    const lookupValues = getGameIdLookupValues(gameIds);
+    if (lookupValues.length === 0) {
+        return new Map();
     }
 
     const docs = await dealCollection.find(
@@ -199,6 +208,83 @@ async function findMinDiscountedPriceByGameIds(gameIds) {
     return priceMap;
 }
 
+async function findCheapestDealDetailsByGameIds(gameIds) {
+    const lookupValues = getGameIdLookupValues(gameIds);
+    if (lookupValues.length === 0) {
+        return new Map();
+    }
+
+    const deals = await dealCollection.aggregate([
+        { $match: { gameID: { $in: lookupValues } } },
+        {
+            $addFields: {
+                _gameKey: { $toString: "$gameID" },
+                _discountedPrice: {
+                    $convert: {
+                        input: "$discountedPriceUSD",
+                        to: "double",
+                        onError: null,
+                        onNull: null
+                    }
+                }
+            }
+        },
+        { $match: { _discountedPrice: { $ne: null } } },
+        { $sort: { _gameKey: 1, _discountedPrice: 1, _id: 1 } },
+        {
+            $group: {
+                _id: "$_gameKey",
+                deal: { $first: "$$ROOT" }
+            }
+        },
+        {
+            $lookup: {
+                from: "Storefront",
+                localField: "deal.storefrontID",
+                foreignField: "_id",
+                as: "storefront"
+            }
+        },
+        {
+            $unwind: {
+                path: "$storefront",
+                preserveNullAndEmptyArrays: true
+            }
+        },
+        {
+            $project: {
+                _id: 0,
+                gameID: "$_id",
+                discountedPriceUSD: "$deal._discountedPrice",
+                regularPriceUSD: "$deal.regularPriceUSD",
+                discountPercent: "$deal.discountPercent",
+                cheapSharkDealID: "$deal.cheapSharkDealID",
+                cheapSharkThumbnailURL: "$deal.cheapSharkThumbnailURL",
+                dealUrl: "$deal.dealUrl",
+                storeName: "$storefront.name"
+            }
+        }
+    ]).toArray();
+
+    return new Map(deals.map(deal => [String(deal.gameID), deal]));
+}
+
+async function findByPageSortedByDiscountPercent(pageNumber, pageSize) {
+    const pageSkips = (Math.max(pageNumber, 1) - 1) * pageSize;
+    const results = await dealCollection
+        .find()
+        .sort({ discountPercent: -1 })
+        .skip(pageSkips)
+        .limit(pageSize)
+        .toArray();
+
+    console.log(`Found ${results.length} storefront game(s) on page ${pageNumber} sorted by discount percent`);
+    return results.map(result => new Deal({
+        ...result,
+        id: result._id
+    }));
+}
+
 module.exports = {
     insert,
     update,
@@ -210,5 +296,7 @@ module.exports = {
     findByStorefrontId,
     findByMinMaxDiscountedPriceUSD,
     findMinDiscountedPriceByGameIds,
+    findCheapestDealDetailsByGameIds,
+    findByPageSortedByDiscountPercent,
     removeDuplicateDeals
 };

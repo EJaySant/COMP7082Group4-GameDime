@@ -349,6 +349,208 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     font-size: clamp(1.35rem, 3vw, 1.8rem);
 }
 
+.carousel-controls {
+    display: flex;
+    gap: 8px;
+}
+
+.icon-button {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: white;
+    font-size: 1.7rem;
+    line-height: 1;
+}
+
+.icon-button:hover {
+    background: var(--surface-hover);
+    border-color: var(--accent);
+}
+
+.category-window {
+    overflow: hidden;
+}
+
+.category-track {
+    display: grid;
+    grid-auto-columns: calc((100% - 36px) / 4);
+    grid-auto-flow: column;
+    gap: 12px;
+    transition: transform 0.35s ease;
+}
+
+.category-card {
+    position: relative;
+    min-width: 0;
+    min-height: 155px;
+    display: flex;
+    align-items: flex-end;
+    padding: 18px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background:
+        linear-gradient(0deg, rgba(8, 17, 27, 0.96), rgba(8, 17, 27, 0.05)),
+        linear-gradient(135deg, var(--tile-color), #1a2a3b);
+    text-align: left;
+    color: white;
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.category-card::before {
+    content: attr(data-symbol);
+    position: absolute;
+    right: 8px;
+    top: 2px;
+    color: rgba(255, 255, 255, 0.13);
+    font-size: 5.5rem;
+    font-weight: 900;
+    line-height: 1.2;
+}
+
+.category-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.category-card.selected {
+    border: 2px solid var(--accent);
+}
+
+.category-card-content {
+    position: relative;
+    z-index: 1;
+}
+
+.category-card h3 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.category-card p {
+    margin: 3px 0 0;
+    color: #c0d0df;
+    font-size: 0.8rem;
+}
+
+.carousel-dots {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 16px;
+}
+
+.carousel-dot {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #45596a;
+}
+
+.carousel-dot.active {
+    width: 22px;
+    border-radius: 6px;
+    background: var(--accent);
+}
+
+
+.price-options {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.price-card {
+    position: relative;
+    min-width: 0;
+    min-height: 155px;
+    display: flex;
+    align-items: flex-end;
+    padding: 18px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background:
+        linear-gradient(0deg, rgba(8, 17, 27, 0.96), rgba(8, 17, 27, 0.05)),
+        linear-gradient(135deg, var(--tile-color), #1a2a3b);
+    text-align: left;
+    color: white;
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.price-card::before {
+    content: attr(data-symbol);
+    position: absolute;
+    right: 8px;
+    top: 2px;
+    color: rgba(255, 255, 255, 0.13);
+    font-size: 5.5rem;
+    font-weight: 900;
+    line-height: 1.2;
+}
+
+.price-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.price-card-content {
+    position: relative;
+    z-index: 1;
+}
+
+.price-card h3 {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.price-card p {
+    margin: 3px 0 0;
+    color: #c0d0df;
+    font-size: 0.8rem;
+}
+
+
+.tabs,
+.recommendation-tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+}
+
+.tab,
+.recommendation-tabs [role="tab"] {
+    flex: 0 0 auto;
+    padding: 13px 15px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.88rem;
+    white-space: nowrap;
+}
+
+.tab:hover,
+.recommendation-tabs [role="tab"]:hover {
+    color: white;
+    background: rgba(102, 192, 244, 0.06);
+}
+
+.tab.active,
+.recommendation-tabs [role="tab"][aria-selected="true"] {
+    border-bottom-color: var(--accent);
+    color: white;
+    background: linear-gradient(0deg, rgba(102, 192, 244, 0.13), transparent);
+}
+
 .results-heading {
     display: flex;
     align-items: center;
@@ -1260,6 +1462,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+<<<<<<< HEAD
+    .price-button {
+        padding: 10px 8px;
+    }
+
+    .tabs,
+    .recommendation-tabs {
+        margin-right: -5.5%;
+        padding-right: 5.5%;
+    }
+
+=======
+>>>>>>> dev
     .game-row {
         grid-template-columns: 88px minmax(0, 1fr);
         gap: 10px;

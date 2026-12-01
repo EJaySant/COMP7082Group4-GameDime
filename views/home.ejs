@@ -15,22 +15,80 @@
     </section>
 
     <section class="section discovery-section" id="discover">
-        <div class="section-heading">
-            <div>
-                <p class="eyebrow">EXPLORE WHAT'S PLAYING</p>
-                <h2>Discover games</h2>
+        <% if (typeof username !=='undefined' && username) { %>
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">FIND THE BEST DEALS</p>
+                    <h2>Recommended for you</h2>
+                </div>
             </div>
-            <a href="/browse" class="btn btn-sm">View all deals →</a>
-        </div>
+            <% const tabs = [
+                { key: "mixed-cheapest", label: "Affordable games", games: recommendedGames.mixedCheapest },
+                { key: "mixed-popular", label: "Most viewed", games: recommendedGames.mixedPopular },
+                { key: "top-genre-cheapest", label: `Cheapest in ${recommendedGames.topGenre || "your top genre"}`, games: recommendedGames.topGenreCheapest },
+                { key: "top-genre-trending", label: `Trending in ${recommendedGames.topGenre || "your top genre"}`, games: recommendedGames.topGenreTrending }
+            ]; %>
 
-        <div id="game-list" class="game-list" role="tabpanel" aria-live="polite">
-            <% deals.forEach((deal) => { %>
-                <%- include("templates/dealCard", { deal: deal }) %>
+            <div class="recommendation-tabs" role="tablist" aria-label="Picked for you">
+                <% tabs.forEach((tab, index) => { %>
+                    <button
+                        type="button"
+                        role="tab"
+                        id="tab-<%= tab.key %>"
+                        aria-controls="panel-<%= tab.key %>"
+                        aria-selected="<%= index === 0 %>"
+                        tabindex="<%= index === 0 ? 0 : -1 %>"
+                        data-recommendation-tab
+                    ><%= tab.label %></button>
+                <% }); %>
+            </div>
+
+            <% tabs.forEach((tab, index) => { %>
+                <div
+                    role="tabpanel"
+                    id="panel-<%= tab.key %>"
+                    aria-labelledby="tab-<%= tab.key %>"
+                    <%= index === 0 ? "" : "hidden" %>
+                >
+                    <% if (tab.games.length > 0) { %>
+                        <div class="game-list">
+                            <% tab.games.forEach(game => { %>
+                                <% const dealDetails = game.recommendationDeal || {}; %>
+                                <% const recommendationDeal = {
+                                    ...game,
+                                    gameID: game.id,
+                                    cheapSharkThumbnailURL: dealDetails.cheapSharkThumbnailURL || game.igdbCoverURL || "",
+                                    regularPriceUSD: dealDetails.regularPriceUSD ?? game.lowestRegularPriceUSD,
+                                    discountedPriceUSD: dealDetails.discountedPriceUSD ?? game.recommendationPrice ?? game.lowestDiscountedPriceUSD,
+                                    discountPercent: dealDetails.discountPercent ?? game.highestDiscountPercent,
+                                    cheapSharkDealID: dealDetails.cheapSharkDealID,
+                                    dealUrl: dealDetails.dealUrl,
+                                    storeName: dealDetails.storeName || game.storeName || "Store unavailable"
+                                }; %>
+                                <%- include("templates/dealCard", { deal: recommendationDeal }) %>
+                            <% }); %>
+                        </div>
+                    <% } else { %>
+                        <p>No recommendations in this list yet.</p>
+                    <% } %>
+                </div>
             <% }); %>
-        </div>
-        <p id="empty-message" class="empty-message" hidden>
-            No games match these filters. Try another category or price range.
-        </p>
+        <% } else { %>
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">FIND THE BEST DEALS</p>
+                    <h2>Discover games</h2>
+                </div>
+            </div>
+            <div id="game-list" class="game-list" role="tabpanel" aria-labelledby="tab-new" aria-live="polite">
+                <% deals.forEach((deal)=> { %>
+                    <%- include("templates/dealCard", { deal: deal }) %>
+                <% }); %>
+            </div>
+            <p id="empty-message" class="empty-message" hidden>
+                No games found. Try again later.
+            </p>
+        <% } %>
     </section>
 
     <section class="section price-section" id="price">
