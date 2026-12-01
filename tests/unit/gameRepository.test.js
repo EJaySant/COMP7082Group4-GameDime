@@ -136,18 +136,16 @@ describe("gameRepository", () => {
     });
 
     it.each([
-        ["findByTitle", "Test", "title"],
-        ["findByGenre", "Adventure", "genre"],
-        ["findByPlatform", "PC", "platform"],
-        ["findByISOCountryCode", "us", "isoCountryCode"]
-    ])("%s performs a case-insensitive search and maps results", async (method, value, field) => {
+        ["findByTitle", "Test", { title: { $regex: "Test", $options: "i" } }],
+        ["findByGenre", "Adventure", { genres: "Adventure" }],
+        ["findByPlatform", "PC", { platform: { $regex: "PC", $options: "i" } }],
+        ["findByISOCountryCode", "us", { isoCountryCode: { $regex: "us", $options: "i" } }]
+    ])("%s applies its search filter and maps results", async (method, value, expectedQuery) => {
         gameCollection.find.mockReturnValue(cursorWith([{ _id: "game-document-id", ...gameData() }]));
 
         const games = await gameRepository[method](value);
 
-        expect(gameCollection.find).toHaveBeenCalledWith({
-            [field]: { $regex: value, $options: "i" }
-        });
+        expect(gameCollection.find).toHaveBeenCalledWith(expectedQuery);
         expect(games[0]).toBeInstanceOf(Game);
         expect(games[0].id).toBe("game-document-id");
     });
