@@ -1,53 +1,39 @@
 const userRepository = require("../repositories/userRepository");
-const dealManager = require("./dealManager");
+const emailManager = require("./emailManager");
+
+const notifiedSalesByUser = new Map();
+
+function isGameOnSale(item) {
+    if (!item || typeof item !== "object") return false;
+
+    const price = Number(item.price);
+    const originalPrice = Number(item.originalPrice);
+    const hasPriceDrop =
+        !Number.isNaN(price) &&
+        !Number.isNaN(originalPrice) &&
+        originalPrice > 0 &&
+        price < originalPrice;
+
+    const hasDiscountLabel =
+        typeof item.discount === "string" &&
+        item.discount.trim() !== "" &&
+        item.discount.trim() !== "0%" &&
+        item.discount.trim() !== "-0%";
+
+    const hasHighestDiscount =
+        item.highestDiscountPercent != null &&
+        Number(item.highestDiscountPercent) > 0;
+
+    return hasPriceDrop || hasDiscountLabel || hasHighestDiscount;
+}
+
+function getSaleSignature(item) {
+    return `${item.discount || ""}|${item.price ?? ""}|${item.originalPrice ?? ""}`;
+}
 
 class WishlistManager {
-    async resolveStoreName(gameId, rawStore = "") {
-        const cleaned = rawStore ? String(rawStore).trim() : "";
-        if (
-            cleaned &&
-            cleaned.toLowerCase() !== "storefront" &&
-            cleaned.toLowerCase() !== "store unavailable"
-        ) {
-            return cleaned;
-        }
-
-        if (!gameId) {
-            return "Store unavailable";
-        }
-
-        try {
-            const dealsForGame = await dealManager.getDealsForGame(gameId);
-            const cheapestDeal = dealManager.pickCheapestDeal(dealsForGame);
-            if (cheapestDeal) {
-                const matchedEntry = dealsForGame.find(
-                    entry =>
-                        entry.deal === cheapestDeal ||
-                        String(entry.deal?.storefrontID) === String(cheapestDeal.storefrontID)
-                );
-                if (matchedEntry?.storefront?.name) {
-                    return matchedEntry.storefront.name;
-                }
-            }
-        } catch (err) {
-            console.error(`Failed to resolve storefront for game ${gameId}:`, err);
-        }
-
-        return "Store unavailable";
-    }
-
-    normalizeGame(game, resolvedStore = null) {
-        const gameId = String(
-            game.id ??
-            game.gameID ??
-            game.gameId ??
-            game._id ??
-            game.igdbGameID ??
-            game.cheapSharkGameID ??
-            game.itadGameID ??
-            ""
-        ).trim();
-
+    normalizeGame(game) {
+        const gameId = String(game.id ?? game.gameID ?? game.gameId ?? game._id ?? "").trim();
         if (!gameId) {
             throw new Error("Game ID is required.");
         }
@@ -72,11 +58,7 @@ class WishlistManager {
             ? (game.platforms[0] || "PC game")
             : (game.platform || "PC game");
 
-        const rawStore = resolvedStore ?? game.store ?? game.storeName ?? "";
-        const cleanedStore = String(rawStore).trim();
-        const store = (!cleanedStore || cleanedStore.toLowerCase() === "storefront")
-            ? "Store unavailable"
-            : cleanedStore;
+        const store = String(game.store ?? game.hdpStorefrontID ?? game.lrpStorefrontID ?? "Storefront");
 
         return {
             id: gameId,
@@ -87,7 +69,7 @@ class WishlistManager {
             originalPrice: Number.isNaN(originalPrice) ? 0 : originalPrice,
             discount,
             dealUrl,
-            igdbCoverURL: game.igdbCoverURL || game.cheapSharkThumbnailURL || null,
+            igdbCoverURL: game.igdbCoverURL || null,
             imageText:
                 game.imageText ||
                 (game.title ? game.title.slice(0, 4).toUpperCase() : "GAME"),
@@ -95,22 +77,88 @@ class WishlistManager {
         };
     }
 
+    async notifyOnSaleGames(userId, wishlistItems = []) {
+        if (!userId || !Array.isArray(wishlistItems) || wishlistItems.length === 0) {
+            return null;
+        }
+
+        const userKey = String(userId);
+        let userSentMap = notifiedSalesByUser.get(userKey);
+        if (!userSentMap) {
+            userSentMap = new Map();
+            notifiedSalesByUser.set(userKey, userSentMap);
+        }
+
+        const newlyDiscountedIds = [];
+        for (const item of wishlistItems) {
+            if (!item || !item.id || !isGameOnSale(item)) continue;
+
+            const id = String(item.id);
+            const sig = getSaleSignature(item);
+            if (userSentMap.get(id) !== sig) {
+                newlyDiscountedIds.push(id);
+                userSentMap.set(id, sig);
+            }
+        }
+
+        if (newlyDiscountedIds.length === 0) {
+            return null;
+        }
+
+        try {
+            return await emailManager.sendWishlistSaleEmail(userId, newlyDiscountedIds);
+        } catch (err) {
+            console.error("Failed to send wishlist sale email:", err.message);
+            return null;
+        }
+    }
+
+    async checkAndNotifyWishlistSales(userId) {
+        if (!userId) {
+            throw new Error("User ID is required.");
+        }
+        const wishlist = await userRepository.getWishlistByUserId(userId);
+        return await this.notifyOnSaleGames(userId, wishlist);
+    }
+
+    async notifyAllUsersOnSale() {
+        if (typeof userRepository.getUsersWithWishlists !== "function") {
+            return [];
+        }
+
+        const users = await userRepository.getUsersWithWishlists();
+        const results = [];
+
+        for (const entry of users) {
+            const info = await this.notifyOnSaleGames(entry.userId, entry.wishlist);
+            results.push({ userId: entry.userId, sent: Boolean(info), info });
+        }
+
+        return results;
+    }
+
+    notifyPeriodicallyHours(hours = 24) {
+        const intervalMs = Math.max(1, Number(hours) || 24) * 60 * 60 * 1000;
+        const timer = setInterval(() => {
+            this.notifyAllUsersOnSale().catch((err) => {
+                console.error("Error in periodic wishlist sale scan:", err);
+            });
+        }, intervalMs);
+
+        if (typeof timer.unref === "function") {
+            timer.unref();
+        }
+
+        return timer;
+    }
+
     async getWishlist(userId) {
         if (!userId) {
             throw new Error("User ID is required.");
         }
-
-        const items = await userRepository.getWishlistByUserId(userId);
-        return await Promise.all(
-            items.map(async (item) => {
-                const currentStore = item?.store ? String(item.store).trim() : "";
-                if (!currentStore || currentStore.toLowerCase() === "storefront") {
-                    const resolvedStore = await this.resolveStoreName(item.id, currentStore);
-                    return { ...item, store: resolvedStore };
-                }
-                return item;
-            })
-        );
+        const wishlist = await userRepository.getWishlistByUserId(userId);
+        await this.notifyOnSaleGames(userId, wishlist);
+        return wishlist;
     }
 
     async toggleItem(userId, rawGame) {
@@ -135,7 +183,8 @@ class WishlistManager {
             );
             const normalizedGame = this.normalizeGame(rawGame, resolvedStore);
             await userRepository.addWishlistItem(userId, normalizedGame);
-            const wishlist = await this.getWishlist(userId);
+            const wishlist = await userRepository.getWishlistByUserId(userId);
+            await this.notifyOnSaleGames(userId, wishlist);
             return { wishlisted: true, wishlist };
         }
     }

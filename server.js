@@ -10,6 +10,7 @@ const gameController = require("./controllers/gameController");
 const dealController = require("./controllers/dealController");
 const userController = require('./controllers/userController');
 const wishlistController = require("./controllers/wishlistController");
+const wishlistManager = require("./managers/wishlistManager");
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -58,6 +59,7 @@ app.get('/logout', (req, res) => {
 
 // dealManager.scanDealsPeriodicallyHours(24);
 // gameManager.resetDailyViewCounts(); 
+wishlistManager.notifyPeriodicallyHours(24);
 
 // Homepage.
 app.get("/", async (req, res) => {
